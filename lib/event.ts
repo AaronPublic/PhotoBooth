@@ -5,6 +5,8 @@ export type EventInfo = {
   layout_ids: string[];
   couple_names: string;
   hashtag: string;
+  /** the one strip design chosen by the family; missing until migration 007 has run */
+  frame_id?: string;
 };
 
 export const coupleOf = (e: Pick<EventInfo, "name" | "couple_names">) => e.couple_names || e.name;

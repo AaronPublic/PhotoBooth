@@ -38,11 +38,11 @@ function SignIn() {
             <span className="font-serif text-2xl font-semibold">Photobooth</span>
           </div>
           <h1 className="font-serif text-4xl font-semibold leading-10">{mode === "in" ? "Welcome back" : "Create your account"}</h1>
-          <p className="mt-2 text-[15px] text-muted">{mode === "in" ? "Sign in to manage your wedding photobooth." : "Set up your couple account to create your first event."}</p>
+          <p className="mt-2 text-[15px] text-muted">{mode === "in" ? "Sign in to manage your christening photobooth." : "Set up your family account to create your first event."}</p>
           <form onSubmit={submit} className="mt-8 space-y-4" noValidate={false}>
             <Field label="Email"><Input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></Field>
             <Field label="Password" hint={mode === "up" ? "At least 6 characters." : undefined}><Input type="password" required minLength={6} autoComplete={mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-            {msg && <div role={msg.tone === "error" ? "alert" : "status"} className={`rounded-xl px-3.5 py-3 text-sm ${msg.tone === "error" ? "bg-danger-tint text-[#6E2525]" : "bg-sage-tint text-primary-dk"}`}>{msg.text}</div>}
+            {msg && <div role={msg.tone === "error" ? "alert" : "status"} className={`rounded-xl px-3.5 py-3 text-sm ${msg.tone === "error" ? "bg-danger-tint text-[#6E2525]" : "bg-accent-tint text-primary-dk"}`}>{msg.text}</div>}
             <Btn type="submit" disabled={busy} className="h-12 w-full text-base">{busy ? "Please wait…" : mode === "in" ? "Sign in" : "Create account"}</Btn>
           </form>
           <button onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(null); }} className="mt-5 h-11 w-full rounded-xl text-sm font-medium text-muted underline underline-offset-4 hover:bg-paper">
@@ -74,8 +74,8 @@ function NewEvent({ uid, onCreated, onClose }: { uid: string; onCreated: (e: Ev)
   return (
     <Modal title="New event" onClose={onClose}>
       <form onSubmit={create} className="space-y-4">
-        <Field label="Event name" hint="Only you see this."><Input required autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Ana & Miguel Wedding" /></Field>
-        <Field label="Names on the photos" hint="Printed on every strip. Leave blank to use the event name."><Input value={couple} onChange={(e) => setCouple(e.target.value)} placeholder="Ana & Miguel" /></Field>
+        <Field label="Event name" hint="Only you see this."><Input required autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Sofia's Christening" /></Field>
+        <Field label="Child's name on the photos" hint="Printed on every strip. Leave blank to use the event name."><Input value={couple} onChange={(e) => setCouple(e.target.value)} placeholder="Sofia Grace" /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Date"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
           <Field label="Hashtag"><Input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="#AnaAtMiguel" /></Field>
@@ -90,7 +90,7 @@ function NewEvent({ uid, onCreated, onClose }: { uid: string; onCreated: (e: Ev)
   );
 }
 
-const COVERS = ["from-[#E6EDDF] via-[#F2F0E2] to-[#F3E9D2]", "from-[#F3E9D2] via-[#F7ECE4] to-[#F6E7E4]", "from-[#DDE9E4] via-[#E9EFE2] to-[#F2ECE2]"];
+const COVERS = ["from-[#E5EFF7] via-[#F1F5F8] to-[#F8EFDC]", "from-[#F8EFDC] via-[#FAF0EC] to-[#F8E6E8]", "from-[#E3F0EC] via-[#ECF3F4] to-[#E9EEF6]"];
 
 function when(date: string | null): { label: string; tone: "ok" | "gold" | "neutral" } | null {
   if (!date) return null;
@@ -106,11 +106,11 @@ function EventCard({ ev, i, onCopy, copied }: { ev: Ev; i: number; onCopy: () =>
   return (
     <li className="group relative overflow-hidden rounded-3xl border border-line bg-surface shadow-sm transition hover:-translate-y-0.5 hover:shadow-lift focus-within:shadow-lift">
       <div className={`relative h-44 overflow-hidden bg-gradient-to-br ${COVERS[i % COVERS.length]}`}>
-        <Sprig w={120} className="absolute -left-4 -top-1 rotate-[-8deg] text-sage/70" />
+        <Sprig w={120} className="absolute -left-4 -top-1 rotate-[-8deg] text-accent/70" />
         <div className="absolute left-5 top-5 flex gap-2">{w && <Badge tone={w.tone}>{w.label}</Badge>}</div>
         <div className="absolute bottom-4 left-5 right-32">
           <div className="truncate font-script text-[34px] leading-9 text-ink">{ev.couple_names || ev.name}</div>
-          <div className="mt-0.5 flex items-center gap-1.5 text-sm text-[#4A453E]"><Icon name="calendar" size={14} />{ev.event_date ? formatDate(ev.event_date) : "No date yet"}</div>
+          <div className="mt-0.5 flex items-center gap-1.5 text-sm text-[#424D5B]"><Icon name="calendar" size={14} />{ev.event_date ? formatDate(ev.event_date) : "No date yet"}</div>
         </div>
         <div className="absolute bottom-3 right-6 flex h-28 w-24 items-center justify-center" aria-hidden="true">
           {ev.thumbs.length ? ev.thumbs.slice(0, 3).map((u, n) => (
@@ -183,13 +183,13 @@ export default function Admin() {
 
   return (
     <AdminShell email={email}>
-      <section className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-[#E6EDDF] via-[#F2F0E2] to-[#F3E9D2] px-6 py-8 sm:px-10 sm:py-10">
-        <Sprig w={220} className="pointer-events-none absolute -right-6 -top-2 hidden rotate-[8deg] text-sage/60 sm:block" />
+      <section className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-[#E5EFF7] via-[#F1F5F8] to-[#F8EFDC] px-6 py-8 sm:px-10 sm:py-10">
+        <Sprig w={220} className="pointer-events-none absolute -right-6 -top-2 hidden rotate-[8deg] text-accent/60 sm:block" />
         <div className="relative flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-xl">
-            <div className="text-sm font-medium uppercase tracking-[.2em] text-gold-ink">Couple admin</div>
+            <div className="text-sm font-medium uppercase tracking-[.2em] text-gold-ink">Family admin</div>
             <h1 className="mt-2 font-serif text-4xl font-semibold leading-[1.1] sm:text-5xl">Your events</h1>
-            <p className="mt-3 text-[17px] leading-7 text-[#4A453E]">Each event has its own QR code, frames and private photo library.</p>
+            <p className="mt-3 text-[17px] leading-7 text-[#424D5B]">Each event has its own QR code, frames and private photo library.</p>
           </div>
           <Btn icon="plus" onClick={() => setCreating(true)} className="h-12 px-5 text-base">New event</Btn>
         </div>
@@ -211,7 +211,7 @@ export default function Admin() {
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((ev, i) => <EventCard key={ev.id} ev={ev} i={i} copied={copied === ev.id} onCopy={() => copy(ev)} />)}
             <li>
-              <button onClick={() => setCreating(true)} className="flex h-full min-h-[320px] w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-[#D9D0BD] bg-surface/50 text-muted transition hover:border-primary hover:bg-sage-tint hover:text-primary">
+              <button onClick={() => setCreating(true)} className="flex h-full min-h-[320px] w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-[#CBD6E0] bg-surface/50 text-muted transition hover:border-primary hover:bg-accent-tint hover:text-primary">
                 <span className="flex size-12 items-center justify-center rounded-full bg-paper"><Icon name="plus" size={24} /></span>
                 <span className="font-serif text-xl font-semibold">New event</span>
               </button>

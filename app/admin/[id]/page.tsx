@@ -6,13 +6,13 @@ import { Icon } from "@/components/icons";
 import { AdminShell, Badge, Btn, Card, cx, Empty, Field, Input, Modal, SectionTitle, Stat, useAdminAuth } from "@/components/admin/kit";
 import { TemplateThumb } from "@/components/admin/TemplateThumb";
 import { coupleOf, formatDate, shortDate } from "@/lib/event";
-import { FRAMES } from "@/lib/frames";
-import { cleanSpec, Spec, specFromBuiltin } from "@/lib/template";
+import { frameFromDesign, FRAMES, getFrame } from "@/lib/frames";
+import { cleanSpec, Spec, slotsOf, specFromBuiltin } from "@/lib/template";
 import { LAYOUTS } from "@/lib/layouts";
 import { signPaths } from "@/lib/signedUrls";
 import { supabase } from "@/lib/supabase";
 
-type Ev = { id: string; name: string; code: string; layout_ids: string[]; couple_names: string; hashtag: string; event_date: string | null };
+type Ev = { id: string; name: string; code: string; layout_ids: string[]; couple_names: string; hashtag: string; event_date: string | null; frame_id?: string };
 type Strip = { id: string; strip_path: string; thumb_path: string | null; raw_paths: string[]; layout_id: string; guest_user_id: string; guest_name: string; shared: boolean; created_at: string; url?: string };
 type Dsn = { id: string; name: string; background_url: string; text_color: string };
 type Tpl = { id: string; name: string; spec: Spec; published: boolean };
@@ -75,7 +75,7 @@ export default function EventAdmin() {
 
   const loadAll = useCallback(async () => {
     const sb = supabase();
-    const { data: e } = await sb.from("events").select("id,name,code,layout_ids,couple_names,hashtag,event_date").eq("id", id).single();
+    const { data: e } = await sb.from("events").select("*").eq("id", id).single();
     if (!e) return router.replace("/admin");
     setEv(e as Ev);
     const url = `${location.origin}/e/${e.code}`;
@@ -163,9 +163,19 @@ export default function EventAdmin() {
   async function toggleLayout(lid: string) {
     if (!ev) return;
     const next = ev.layout_ids.includes(lid) ? ev.layout_ids.filter((x) => x !== lid) : [...ev.layout_ids, lid];
-    if (!next.length) return flash("Keep at least one layout available.");
+    if (!next.length && !liveTpls.length) return flash("Publish a template first, or keep at least one layout on.");
     await supabase().from("events").update({ layout_ids: next }).eq("id", id);
     setEv({ ...ev, layout_ids: next });
+  }
+
+  async function chooseFrame(fid: string) {
+    if (!ev || fid === chosen.id) return;
+    const previous = ev.frame_id;
+    setEv({ ...ev, frame_id: fid });
+    const { error } = await supabase().from("events").update({ frame_id: fid }).eq("id", id);
+    if (!error) return flash("Saved. Every layout now uses this design.");
+    setEv({ ...ev, frame_id: previous });
+    flash(error.message.includes("frame_id") ? "Run supabase/migrations/007_event_frame.sql in Supabase first." : error.message);
   }
 
   async function addDesign(e: React.ChangeEvent<HTMLInputElement>) {
@@ -182,7 +192,7 @@ export default function EventAdmin() {
     setDName(""); e.target.value = ""; setBusy(false);
     const { data: d } = await sb.from("designs").select("id,name,background_url,text_color").eq("event_id", id);
     setDesigns((d ?? []) as Dsn[]);
-    flash("Background added. It now appears as a frame in the booth.");
+    flash("Background added. You can now pick it under Strip design.");
   }
 
   async function removeDesign(d: Dsn) {
@@ -192,7 +202,16 @@ export default function EventAdmin() {
 
   const caption = ev ? { names: coupleOf(ev), date: shortDate(ev.event_date), hashtag: ev.hashtag } : { names: "", date: "", hashtag: "" };
 
+  const allFrames = [...FRAMES, ...designs.map(frameFromDesign)];
+  const chosen = getFrame(allFrames, ev?.frame_id);
+  // published templates guests can actually use; with one of these, every built-in layout may be off
+  const liveTpls = tpls.filter((t) => t.published && slotsOf(t.spec).length);
+  /** True when removing this template would leave guests with nothing the family turned on. */
+  const isLastChoice = (t: Tpl) => !!ev && !LAYOUTS.some((l) => ev.layout_ids.includes(l.id)) && liveTpls.length === 1 && liveTpls[0].id === t.id;
+  const LAST_CHOICE = "This is the only choice guests have. Turn on a layout first.";
+
   async function togglePublish(t: Tpl) {
+    if (isLastChoice(t)) return flash(LAST_CHOICE);
     const { error } = await supabase().from("templates").update({ published: !t.published, updated_at: new Date().toISOString() }).eq("id", t.id);
     if (error) return flash(error.message);
     setTpls((x) => x.map((y) => (y.id === t.id ? { ...y, published: !t.published } : y)));
@@ -205,6 +224,7 @@ export default function EventAdmin() {
     if (sp) setTpls((x) => [{ id: data.id, name: data.name, spec: sp, published: false }, ...x]);
   }
   async function deleteTpl(t: Tpl) {
+    if (isLastChoice(t)) { setDelTpl(null); return flash(LAST_CHOICE); }
     const { error } = await supabase().from("templates").delete().eq("id", t.id);
     setDelTpl(null);
     if (error) return flash(error.message);
@@ -314,7 +334,7 @@ export default function EventAdmin() {
                   {qr && <a href={qr} download={`${ev.code}-qr.png`} className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-[15px] font-semibold text-ivory hover:bg-primary-dk"><Icon name="download" size={18} />Download QR (PNG)</a>}
                   <a href={link} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl border border-field px-4 text-[15px] font-semibold hover:bg-paper"><Icon name="ext" size={18} />Open guest booth</a>
                 </div>
-                <p className="rounded-xl bg-sage-tint px-4 py-3 text-sm text-[#2F4A2C]">Tip: the camera only works over HTTPS, so share the link from your live website address, not localhost.</p>
+                <p className="rounded-xl bg-accent-tint px-4 py-3 text-sm text-[#2C4A68]">Tip: the camera only works over HTTPS, so share the link from your live website address, not localhost.</p>
               </div>
             </div>
           </Card>
@@ -325,7 +345,7 @@ export default function EventAdmin() {
             <SectionTitle title="Event details" hint="The names, date and hashtag are printed on every photo frame." />
             <form key={ev.id + ev.couple_names + ev.hashtag} onSubmit={saveDetails} className="space-y-4">
               <Field label="Event name" hint="Only you see this."><Input name="name" required defaultValue={ev.name} /></Field>
-              <Field label="Names on the photos"><Input name="couple" defaultValue={ev.couple_names} placeholder="Ana & Miguel" /></Field>
+              <Field label="Child's name on the photos"><Input name="couple" defaultValue={ev.couple_names} placeholder="Sofia Grace" /></Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Date"><Input name="date" type="date" defaultValue={ev.event_date ?? ""} /></Field>
                 <Field label="Hashtag"><Input name="tag" defaultValue={ev.hashtag} placeholder="#AnaAtMiguel" /></Field>
@@ -364,27 +384,44 @@ export default function EventAdmin() {
               )}
             </Card>
 
-            {LAYOUTS.map((l) => {
-              const on = ev.layout_ids.includes(l.id);
-              return (
-                <Card key={l.id}>
-                  <SectionTitle title={l.name} hint={`${l.sub}. Preview of the built-in frames. Press Customize to open one in the designer.`}
-                    right={<button role="switch" aria-checked={on} onClick={() => toggleLayout(l.id)} className="flex h-11 items-center gap-3 rounded-xl border border-line px-3.5 text-sm font-semibold hover:bg-paper"><span className={cx("flex h-6 w-10 items-center rounded-full p-0.5 transition", on ? "justify-end bg-primary" : "justify-start bg-[#D9D0BD]")}><span className="size-5 rounded-full bg-white shadow" /></span>{on ? "Available to guests" : "Hidden from guests"}</button>} />
-                  <ul className={cx("grid gap-4", on ? "" : "opacity-50", "grid-cols-2 sm:grid-cols-4")}>
-                    {FRAMES.map((fr) => (
-                      <li key={fr.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
-                        <div className="flex items-center justify-center bg-paper p-3"><TemplateThumb spec={specFromBuiltin(l, fr)} caption={caption} label={`${l.name} with ${fr.name} frame`} className="h-48 w-auto max-w-full rounded-sm shadow-soft" /></div>
-                        <div className="flex items-center justify-between gap-2 p-3"><span className="min-w-0 truncate text-sm font-semibold">{fr.name}</span>
-                          <Link href={`/admin/${id}/designer?from=${l.id}:${fr.id}`} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-primary px-2.5 text-sm font-semibold text-primary hover:bg-sage-tint"><Icon name="sliders" size={14} />Customize</Link></div>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              );
-            })}
+            <Card>
+              <SectionTitle title="Strip design" hint="Pick one. It is used on every layout, and guests don't have to choose." />
+              <div role="radiogroup" aria-label="Strip design" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                {allFrames.map((fr) => {
+                  const sel = fr.id === chosen.id;
+                  return (
+                    <label key={fr.id} className={cx("relative flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 p-3 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-gold-ink", sel ? "border-primary bg-accent-tint" : "border-line bg-surface hover:bg-paper")}>
+                      <input type="radio" name="frame" className="sr-only" checked={sel} onChange={() => chooseFrame(fr.id)} />
+                      {sel && <span className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-primary text-ivory"><Icon name="check" size={18} sw={2.4} /></span>}
+                      <TemplateThumb spec={specFromBuiltin(LAYOUTS[0], fr)} caption={caption} label={`${fr.name} design`} className="h-48 w-auto max-w-full rounded-sm shadow-soft" />
+                      <span className="max-w-full truncate text-sm font-semibold">{fr.name}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </Card>
 
             <Card>
-              <SectionTitle title="Quick backgrounds" hint="Upload a background image and it becomes an extra frame in the booth for the built-in layouts. For full control over positions and text, use the designer above." />
+              <SectionTitle title="Layouts" hint="Choose which layouts guests can use. Each is shown with your chosen design. If you have a published template, you can turn all of these off." />
+              <ul className="grid gap-4 sm:grid-cols-3">
+                {LAYOUTS.map((l) => {
+                  const on = ev.layout_ids.includes(l.id);
+                  return (
+                    <li key={l.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+                      <div className={cx("flex items-center justify-center bg-paper p-3 transition-opacity", !on && "opacity-40")}><TemplateThumb spec={specFromBuiltin(l, chosen)} caption={caption} label={`${l.name} with ${chosen.name} design`} className="h-56 w-auto max-w-full rounded-sm shadow-soft" /></div>
+                      <div className="mt-auto flex flex-col gap-2 p-3">
+                        <span className="text-sm font-semibold">{l.name} <span className="font-normal text-muted">{l.sub}</span></span>
+                        <button role="switch" aria-checked={on} aria-label={`Offer ${l.name} to guests`} onClick={() => toggleLayout(l.id)} className="flex h-11 items-center gap-2.5 text-sm font-medium"><span className={cx("flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition", on ? "justify-end bg-primary" : "justify-start bg-[#CBD6E0]")}><span className="size-5 rounded-full bg-white shadow" /></span>{on ? "Available to guests" : "Hidden from guests"}</button>
+                        {!chosen.id.startsWith("custom:") && <Link href={`/admin/${id}/designer?from=${l.id}:${chosen.id}`} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-primary px-2.5 text-sm font-semibold text-primary hover:bg-accent-tint"><Icon name="sliders" size={14} />Customize</Link>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+
+            <Card>
+              <SectionTitle title="Quick backgrounds" hint="Upload a background image and it becomes an extra design you can pick above. For full control over positions and text, use the designer above." />
               <div className="flex flex-wrap items-end gap-3">
                 <div className="min-w-[200px] flex-1 sm:max-w-xs"><Field label="Name"><Input value={dName} onChange={(e) => setDName(e.target.value)} placeholder="e.g. Garden party" /></Field></div>
                 <Field label="Text colour"><input type="color" value={dColor} onChange={(e) => setDColor(e.target.value)} aria-label="Text colour" className="h-11 w-16 cursor-pointer rounded-xl border border-field bg-surface p-1" /></Field>

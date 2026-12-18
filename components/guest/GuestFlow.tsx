@@ -11,9 +11,9 @@ import { makeThumb } from "@/lib/signedUrls";
 import { ensureAnonymousSession, supabase } from "@/lib/supabase";
 import { CameraStage } from "./CameraStage";
 import { Processing, Review, Success, UploadFailed } from "./Results";
-import { FrameStep, InAppScreen, LayoutStep, NameStep, Welcome } from "./Steps";
+import { InAppScreen, LayoutStep, NameStep, Welcome } from "./Steps";
 
-type Step = "welcome" | "inapp" | "name" | "layout" | "frame" | "camera" | "processing" | "failed" | "review" | "success";
+type Step = "welcome" | "inapp" | "name" | "layout" | "camera" | "processing" | "failed" | "review" | "success";
 const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|Snapchat|TikTok/i;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -27,7 +27,6 @@ export function GuestFlow({ code }: { code: string }) {
   const [joined, setJoined] = useState(false);
   const [busy, setBusy] = useState(false);
   const [layoutId, setLayoutId] = useState("strip4");
-  const [frameId, setFrameId] = useState(FRAMES[0].id);
   const [filter, setFilter] = useState<FilterId>("original");
   const [raw, setRaw] = useState<HTMLCanvasElement[]>([]);
   const [progress, setProgress] = useState(0);
@@ -45,7 +44,7 @@ export function GuestFlow({ code }: { code: string }) {
   const specs = useMemo(() => Object.fromEntries(templates.map((t) => [`tpl:${t.id}`, t.spec])), [templates]);
   const isTpl = layoutId.startsWith("tpl:");
   const layout = layouts.find((l) => l.id === layoutId) ?? getLayout(layoutId);
-  const frame = getFrame(frames, frameId);
+  const frame = getFrame(frames, event?.frame_id);
   const caption: Caption = useMemo(() => event ? { names: coupleOf(event), date: shortDate(event.event_date), hashtag: event.hashtag } : { names: "", date: "", hashtag: "" }, [event]);
 
   useEffect(() => {
@@ -120,7 +119,7 @@ export function GuestFlow({ code }: { code: string }) {
         setProgress(65 + ((i + 1) / raw.length) * 30);
       }
       const { data, error } = await sb.from("strips").insert({
-        event_id: event.id, guest_user_id: userId.current, layout_id: layoutId, design_id: isTpl ? layoutId : frameId, frame_id: isTpl ? null : frameId, filter_id: filter,
+        event_id: event.id, guest_user_id: userId.current, layout_id: layoutId, design_id: isTpl ? layoutId : frame.id, frame_id: isTpl ? null : frame.id, filter_id: filter,
         raw_paths: rawPaths, strip_path: stripPath, thumb_path: th.error ? null : thumbPath, guest_name: name.trim() || "Guest", shared: false,
       }).select("id").single();
       if (error) throw error;
@@ -131,7 +130,7 @@ export function GuestFlow({ code }: { code: string }) {
       return false;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [event, composed, raw, layoutId, isTpl, frameId, filter, name, joined]);
+  }, [event, composed, raw, layoutId, isTpl, frame.id, filter, name, joined]);
 
   async function finish(photos: HTMLCanvasElement[]) {
     setRaw(photos);
@@ -174,13 +173,13 @@ export function GuestFlow({ code }: { code: string }) {
   async function save() {
     if (!composed) return;
     const blob = await canvasToBlob(composed);
-    const file = new File([blob], "wedding-photobooth.jpg", { type: "image/jpeg" });
+    const file = new File([blob], "christening-photobooth.jpg", { type: "image/jpeg" });
     if (navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file] }); return; } catch { /* cancelled */ }
     }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "wedding-photobooth.jpg";
+    a.download = "christening-photobooth.jpg";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
@@ -207,11 +206,9 @@ export function GuestFlow({ code }: { code: string }) {
     case "name":
       return <NameStep value={name} onChange={setName} busy={busy} onBack={() => setStep("welcome")} onContinue={() => nameDone(false)} onSkip={() => nameDone(true)} />;
     case "layout":
-      return <LayoutStep layouts={layouts} specs={specs} caption={caption} value={layoutId} onChange={setLayoutId} onBack={() => setStep(joined && name ? "welcome" : "name")} onContinue={() => setStep(isTpl ? "camera" : "frame")} />;
-    case "frame":
-      return <FrameStep frames={frames} layout={layout} caption={caption} value={frameId} onChange={setFrameId} onBack={() => setStep("layout")} onContinue={() => setStep("camera")} />;
+      return <LayoutStep layouts={layouts} specs={specs} caption={caption} value={layoutId} onChange={setLayoutId} onBack={() => setStep(joined && name ? "welcome" : "name")} onContinue={() => setStep("camera")} />;
     case "camera":
-      return <CameraStage layout={layout} frameName={isTpl ? "Custom design" : frame.name} names={names} hashtag={event.hashtag} dateText={shortDate(event.event_date)} seconds={BOOTH.countdownSeconds} filter={filter} onFilter={setFilter} onClose={() => setStep(isTpl ? "layout" : "frame")} onDone={finish} />;
+      return <CameraStage layout={layout} frameName={isTpl ? "Custom design" : frame.name} names={names} hashtag={event.hashtag} dateText={shortDate(event.event_date)} seconds={BOOTH.countdownSeconds} filter={filter} onFilter={setFilter} onClose={() => setStep("layout")} onDone={finish} />;
     case "processing":
       return <Processing progress={progress} label={progressLabel} />;
     case "failed":

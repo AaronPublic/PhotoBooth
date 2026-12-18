@@ -18,15 +18,16 @@ const HANDLES: { h: Handle; style: React.CSSProperties; cursor: string }[] = [
   { h: "se", style: { right: -6, bottom: -6 }, cursor: "nwse-resize" }, { h: "s", style: { left: "50%", bottom: -6, marginLeft: -6 }, cursor: "ns-resize" },
   { h: "sw", style: { left: -6, bottom: -6 }, cursor: "nesw-resize" }, { h: "w", style: { left: -6, top: "50%", marginTop: -6 }, cursor: "ew-resize" },
 ];
-const TEXT_NAMES = { names: "Couple names", date: "Date", hashtag: "Hashtag", datehash: "Date & hashtag", custom: "Text" };
+const SHAPE_NAMES = { rect: "Shape", sprig: "Sprig", dove: "Dove", cross: "Cross" };
+const TEXT_NAMES = { names: "Child's name", date: "Date", hashtag: "Hashtag", datehash: "Date & hashtag", custom: "Text" };
 function itemName(i: Item, n: number) {
   if (i.kind === "slot") return `Photo ${n}`;
   if (i.kind === "text") return i.source === "custom" ? `Text “${i.text.slice(0, 14)}”` : TEXT_NAMES[i.source];
-  if (i.kind === "shape") return i.shape === "sprig" ? "Sprig" : "Shape";
+  if (i.kind === "shape") return SHAPE_NAMES[i.shape];
   return "Image";
 }
 function AddBtn({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) {
-  return <button onClick={onClick} className="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-left text-sm font-medium hover:border-primary hover:bg-sage-tint"><Icon name={icon} size={16} className="shrink-0 text-primary" /><span className="truncate">{label}</span></button>;
+  return <button onClick={onClick} className="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-left text-sm font-medium hover:border-primary hover:bg-accent-tint"><Icon name={icon} size={16} className="shrink-0 text-primary" /><span className="truncate">{label}</span></button>;
 }
 const itemIcon = (i: Item): IconName => (i.kind === "slot" ? "camera" : i.kind === "image" ? "image" : i.kind === "text" ? "sliders" : "grid");
 
@@ -154,7 +155,7 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
   const addSlot = () => { const w = spec.width * 0.7; add({ id: uid(), kind: "slot", x: (spec.width - w) / 2, y: spec.height * 0.1, w, h: w * 0.75, rotate: 0, radius: 0, borderWidth: 0, borderColor: "#FFFFFF" } satisfies SlotItem); };
   const addText = (source: TextItem["source"]) => add({ id: uid(), kind: "text", source, text: "Your text", font: source === "names" ? "script" : source === "custom" ? "serif" : "sans", size: Math.round(spec.width * (source === "names" ? 0.12 : 0.06)), weight: source === "names" ? 400 : 600, color: "#2B2B2B", align: "center", spacing: 0, x: spec.width * 0.08, y: spec.height * 0.82, w: spec.width * 0.84, h: spec.width * 0.14, rotate: 0 } satisfies TextItem);
   const addShape = (shape: ShapeItem["shape"]) => add(shape === "sprig"
-    ? { id: uid(), kind: "shape", shape, x: spec.width * 0.1, y: spec.height * 0.7, w: spec.width * 0.4, h: spec.width * 0.16, rotate: 0, fill: "", stroke: "#9CAF88", strokeWidth: 2, radius: 0, opacity: 1 }
+    ? { id: uid(), kind: "shape", shape, x: spec.width * 0.1, y: spec.height * 0.7, w: spec.width * 0.4, h: spec.width * 0.16, rotate: 0, fill: "", stroke: "#9DB9D3", strokeWidth: 2, radius: 0, opacity: 1 }
     : { id: uid(), kind: "shape", shape, x: spec.width * 0.04, y: spec.width * 0.04, w: spec.width * 0.92, h: spec.height - spec.width * 0.08, rotate: 0, fill: "", stroke: "#C9A96E", strokeWidth: Math.max(2, spec.width * 0.004), radius: 0, opacity: 1 });
 
   function pickImage() { imgFile.current?.click(); }
@@ -355,11 +356,13 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
             <div className="grid grid-cols-2 gap-2">
               <AddBtn icon="camera" label="Photo slot" onClick={addSlot} />
               <AddBtn icon="sliders" label="Text" onClick={() => addText("custom")} />
-              <AddBtn icon="users" label="Couple names" onClick={() => addText("names")} />
+              <AddBtn icon="users" label="Child's name" onClick={() => addText("names")} />
               <AddBtn icon="calendar" label="Date" onClick={() => addText("date")} />
               <AddBtn icon="grid" label="Hashtag" onClick={() => addText("hashtag")} />
               <AddBtn icon="plus" label="Shape / border" onClick={() => addShape("rect")} />
               <AddBtn icon="image" label="Sprig" onClick={() => addShape("sprig")} />
+              <AddBtn icon="image" label="Dove" onClick={() => addShape("dove")} />
+              <AddBtn icon="image" label="Cross" onClick={() => addShape("cross")} />
               <AddBtn icon="image" label="Image / logo" onClick={pickImage} />
             </div>
             <input ref={imgFile} type="file" accept="image/*" className="sr-only" onChange={onImgFile} tabIndex={-1} aria-hidden="true" />
@@ -371,7 +374,7 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
               {[...spec.items].reverse().map((it, ri) => {
                 const idx = spec.items.length - 1 - ri;
                 return (
-                  <li key={it.id} className={cx("flex items-center gap-1 rounded-lg pr-1", sel === it.id ? "bg-sage-tint" : "hover:bg-paper")}>
+                  <li key={it.id} className={cx("flex items-center gap-1 rounded-lg pr-1", sel === it.id ? "bg-accent-tint" : "hover:bg-paper")}>
                     <button onClick={() => setSel(it.id)} className="flex h-9 min-w-0 flex-1 items-center gap-2 px-2 text-left text-sm"><Icon name={itemIcon(it)} size={15} className="shrink-0 text-muted" /><span className="truncate">{itemName(it, slotNumbers[idx])}</span></button>
                     <button onClick={() => reorder(it.id, 1)} aria-label="Bring forward" className="h-7 rounded px-1.5 text-xs text-muted hover:bg-surface">Up</button>
                     <button onClick={() => reorder(it.id, -1)} aria-label="Send backward" className="h-7 rounded px-1.5 text-xs text-muted hover:bg-surface">Down</button>
@@ -382,7 +385,7 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
           </Panel>
         </aside>
 
-        <div ref={stageRef} className="relative min-w-0 flex-1 overflow-auto bg-[#E9E3D6] bg-[radial-gradient(#D9D0BD_1px,transparent_1px)] [background-size:20px_20px]" onPointerDown={() => { setSel(null); setSheet(null); }}>
+        <div ref={stageRef} className="relative min-w-0 flex-1 overflow-auto bg-[#E3E9EF] bg-[radial-gradient(#CBD6E0_1px,transparent_1px)] [background-size:20px_20px]" onPointerDown={() => { setSel(null); setSheet(null); }}>
           <div className="flex min-h-full min-w-full items-center justify-center p-8">
             <div ref={boxRef} className="relative shrink-0 shadow-lift" style={{ width: spec.width * scale, height: spec.height * scale }}>
               <canvas ref={canvasRef} className="absolute inset-0 size-full" role="img" aria-label="Template preview" />
@@ -423,7 +426,7 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
                 <li><b>Arrow keys</b> nudge (Shift = 10px)</li>
                 <li><b>Ctrl+D</b> duplicate · <b>Delete</b> remove · <b>Ctrl+Z</b> undo</li>
               </ul>
-              <p className="mt-5 rounded-xl bg-sage-tint p-3 text-[#2F4A2C]">{slotCount} photo {slotCount === 1 ? "slot" : "slots"}. Guests take that many photos with this template.</p>
+              <p className="mt-5 rounded-xl bg-accent-tint p-3 text-[#2C4A68]">{slotCount} photo {slotCount === 1 ? "slot" : "slots"}. Guests take that many photos with this template.</p>
             </div>
           ) : (<>
             <Panel title={itemName(selected, slotNumbers[spec.items.indexOf(selected)])}>
@@ -463,7 +466,7 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
               </Panel>
             )}
             {selected.kind === "shape" && (
-              <Panel title={selected.shape === "sprig" ? "Sprig" : "Shape"}>
+              <Panel title={SHAPE_NAMES[selected.shape]}>
                 {selected.shape === "rect" && <Color label="Fill" value={selected.fill} allowNone onFocus={begin} onChange={(v) => patch(selected.id, { fill: v })} />}
                 <Color label="Line" value={selected.stroke} allowNone={selected.shape === "rect"} onFocus={begin} onChange={(v) => patch(selected.id, { stroke: v })} />
                 <div className="grid grid-cols-2 gap-2">

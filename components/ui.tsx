@@ -14,8 +14,8 @@ type BtnProps = {
 
 const BASE = "flex w-full items-center justify-center gap-2.5 font-semibold transition active:scale-[.98] disabled:opacity-50 disabled:active:scale-100";
 const VARIANTS = {
-  primary: "bg-primary text-ivory shadow-[0_8px_24px_rgba(74,99,71,.28)] active:bg-primary-dk",
-  secondary: "border-[1.5px] border-primary text-[#2F4A2C]",
+  primary: "bg-primary text-ivory shadow-[0_8px_24px_rgba(61,98,135,.28)] active:bg-primary-dk",
+  secondary: "border-[1.5px] border-primary text-[#2C4A68]",
   ghost: "text-muted underline underline-offset-4 font-medium",
 };
 
@@ -27,7 +27,7 @@ export function Button({ variant = "primary", icon, href, size = "lg", className
 }
 
 export function IconButton({ icon, label, dark, size = 56, onClick, href, disabled }: { icon: IconName; label: string; dark?: boolean; size?: number; onClick?: () => void; href?: string; disabled?: boolean }) {
-  const cls = cx("flex shrink-0 items-center justify-center rounded-full border-[1.5px] transition active:scale-95", dark ? "border-ivory/40 bg-night/60 text-ivory" : "border-[#D9D0BD] bg-surface text-ink");
+  const cls = cx("flex shrink-0 items-center justify-center rounded-full border-[1.5px] transition active:scale-95", dark ? "border-ivory/40 bg-night/60 text-ivory" : "border-[#CBD6E0] bg-surface text-ink");
   const style = { width: size, height: size };
   const el = <Icon name={icon} size={size >= 56 ? 24 : 22} />;
   if (href) return <Link href={href} aria-label={label} className={cls} style={style}>{el}</Link>;
@@ -38,13 +38,13 @@ export function Chip({ selected, dark, children, onClick }: { selected: boolean;
   return (
     <button type="button" aria-pressed={selected} onClick={onClick}
       className={cx("h-12 shrink-0 whitespace-nowrap rounded-3xl border-[1.5px] px-5 text-base font-medium transition",
-        selected ? (dark ? "border-ivory bg-ivory text-night" : "border-primary bg-primary text-ivory") : dark ? "border-ivory/40 bg-night/60 text-ivory" : "border-[#D9D0BD] bg-surface text-ink")}>
+        selected ? (dark ? "border-ivory bg-ivory text-night" : "border-primary bg-primary text-ivory") : dark ? "border-ivory/40 bg-night/60 text-ivory" : "border-[#CBD6E0] bg-surface text-ink")}>
       {children}
     </button>
   );
 }
 
-export function StepBar({ step, total = 4 }: { step: number; total?: number }) {
+export function StepBar({ step, total = 3 }: { step: number; total?: number }) {
   return (
     <div>
       <div className="flex gap-1.5" role="img" aria-label={`Step ${step} of ${total}`}>

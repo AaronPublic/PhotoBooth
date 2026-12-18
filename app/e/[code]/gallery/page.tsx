@@ -124,7 +124,7 @@ export default function GalleryPage() {
     <main className="mx-auto min-h-dvh max-w-md px-6 pb-32 pt-4 md:max-w-3xl lg:max-w-5xl">
       <div className="flex items-center gap-4">
         <IconButton icon="back" label="Back" size={48} href={`/e/${code}`} />
-        <H1>Wedding gallery</H1>
+        <H1>Christening gallery</H1>
       </div>
       <div className="mt-3 flex items-center gap-2 text-[15px] text-muted"><span className="size-2.5 rounded-full bg-ok" />{items.length} {items.length === 1 ? "photo" : "photos"} · updates live</div>
       <div className="mt-3.5 flex gap-2">
@@ -136,10 +136,10 @@ export default function GalleryPage() {
         <div className="mt-16 flex flex-col items-center text-center">
           <div className="relative h-[190px] w-60" aria-hidden="true">
             <span className="absolute left-2.5 top-[30px] h-[150px] w-[120px] -rotate-[8deg] rounded-md border-[1.5px] border-dashed border-gold bg-surface" />
-            <span className="absolute left-[110px] top-6 h-[150px] w-[120px] rotate-[7deg] rounded-md border-[1.5px] border-dashed border-sage bg-surface" />
+            <span className="absolute left-[110px] top-6 h-[150px] w-[120px] rotate-[7deg] rounded-md border-[1.5px] border-dashed border-accent bg-surface" />
             <span className="absolute left-[60px] top-0 flex h-[150px] w-[120px] items-center justify-center rounded-md border-[1.5px] border-dashed border-gold-ink bg-surface text-gold-ink"><Icon name="camera" size={40} sw={1.4} /></span>
           </div>
-          <Sprig w={100} className="mt-2 text-sage" />
+          <Sprig w={100} className="mt-2 text-accent" />
           <h2 className="mt-4 font-serif text-[34px] font-semibold leading-10">{tab === "all" ? "Be the first!" : "No photos yet"}</h2>
           <p className="mt-2 max-w-[290px] text-[17px] leading-[26px] text-muted">{tab === "all" ? "Wala pang photo dito. Take the first one and start the album." : "Take a photo and it will show up here."}</p>
         </div>

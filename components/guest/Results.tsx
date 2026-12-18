@@ -67,7 +67,7 @@ export function Review(p: { source: HTMLCanvasElement | null; shared: boolean; u
   );
 }
 
-const PETALS = [[40, 60, -30, "#D9B8A6", 1, 0], [310, 40, 25, "#9CAF88", 1.2, 0.3], [120, 24, 50, "#C9A96E", 1, 0.6], [250, 96, -50, "#E4C9BA", 0.9, 0.2], [20, 190, 20, "#9CAF88", 0.8, 0.9], [340, 210, -20, "#D9B8A6", 1.1, 0.5], [190, 70, 10, "#E4C9BA", 0.8, 0.1], [74, 130, -60, "#C9A96E", 0.9, 0.7], [296, 150, 40, "#C9A96E", 0.8, 0.4]] as const;
+const PETALS = [[40, 60, -30, "#EBC4C9", 1, 0], [310, 40, 25, "#9DB9D3", 1.2, 0.3], [120, 24, 50, "#C9A96E", 1, 0.6], [250, 96, -50, "#CFE0EE", 0.9, 0.2], [20, 190, 20, "#9DB9D3", 0.8, 0.9], [340, 210, -20, "#EBC4C9", 1.1, 0.5], [190, 70, 10, "#CFE0EE", 0.8, 0.1], [74, 130, -60, "#C9A96E", 0.9, 0.7], [296, 150, 40, "#C9A96E", 0.8, 0.4]] as const;
 
 export function Success(p: { names: string; hashtag: string; shared: boolean; onAnother: () => void; galleryHref: string }) {
   return (
@@ -77,7 +77,7 @@ export function Success(p: { names: string; hashtag: string; shared: boolean; on
       ))}
       <div className="flex size-[88px] items-center justify-center rounded-full border-2 border-gold"><span className="flex size-[68px] items-center justify-center rounded-full bg-primary text-ivory"><Icon name="check" size={38} sw={2.6} /></span></div>
       <h1 className="mt-5 font-serif text-[52px] font-semibold leading-[56px]">Salamat!</h1>
-      <p className="mt-2 max-w-[300px] text-[17px] leading-[26px] text-[#4A453E]">{p.shared ? `Your photo is now in the wedding gallery for ${p.names} to enjoy.` : `Your photo was sent to ${p.names}. Add it to the gallery anytime from My photos.`}</p>
+      <p className="mt-2 max-w-[300px] text-[17px] leading-[26px] text-[#424D5B]">{p.shared ? `Your photo is now in the christening gallery for ${p.names} to enjoy.` : `Your photo was sent to ${p.names}. Add it to the gallery anytime from My photos.`}</p>
       {p.hashtag && <div className="mt-8 text-sm uppercase tracking-[.16em] text-gold-ink">Tag us · {p.hashtag}</div>}
       <ActionBar>
         <Button icon="camera" onClick={p.onAnother}>Take another</Button>

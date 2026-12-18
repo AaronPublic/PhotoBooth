@@ -2,17 +2,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Divider, Icon, IconName, Sprig } from "@/components/icons";
+import { Divider, Dove, Icon, IconName } from "@/components/icons";
 
 const POINTS: { icon: IconName; title: string; text: string }[] = [
   { icon: "camera", title: "No app to install", text: "Scan the QR code at your table. The camera opens right in your phone's browser." },
-  { icon: "lock", title: "Private by default", text: "Your photos go to the couple. Others see them only if you add them to the gallery." },
-  { icon: "download", title: "Keep every photo", text: "Save your strip straight to your phone, or share it before the song ends." },
+  { icon: "lock", title: "Private by default", text: "Your photos go to the family. Others see them only if you add them to the gallery." },
+  { icon: "download", title: "Keep every photo", text: "Save your strip straight to your phone, or share it before the cake is cut." },
 ];
 
 /** A printed photo strip, drawn with CSS: decorative only. */
 function StripArt() {
-  const tints = ["from-[#CDBB9C] to-[#8F8A6E]", "from-[#B7C5A8] to-[#6F8566]", "from-[#DBBBA8] to-[#9B6E5C]", "from-[#B9B7C9] to-[#6E6A8F]"];
+  const tints = ["from-[#BCD2E6] to-[#6C8CAD]", "from-[#E8CCD0] to-[#A9787F]", "from-[#E6D5AE] to-[#9C8454]", "from-[#C3DACF] to-[#6F9384]"];
   return (
     <div aria-hidden="true" className="relative mx-auto h-[440px] w-[300px] select-none">
       <div className="absolute left-0 top-10 h-[360px] w-[120px] -rotate-6 rounded-sm border border-line bg-surface p-2 opacity-80 shadow-soft">
@@ -31,7 +31,7 @@ function StripArt() {
           </div>
         ))}
         <div className="mt-3 text-center">
-          <div className="font-script text-[30px] leading-8 text-ink">Ana &amp; Miguel</div>
+          <div className="font-script text-[30px] leading-8 text-ink">Sofia Grace</div>
           <div className="text-[9px] uppercase tracking-[.2em] text-gold-ink">14.02.2027</div>
         </div>
       </div>
@@ -52,16 +52,16 @@ export default function Home() {
           <span className="font-serif text-xl font-semibold">Photobooth</span>
         </div>
         <Link href="/admin" className="flex h-11 items-center gap-2 rounded-xl border border-line px-4 text-[15px] font-medium text-ink hover:bg-paper">
-          <Icon name="users" size={18} />For couples
+          <Icon name="users" size={18} />For families
         </Link>
       </header>
 
       <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-5 pb-12 pt-4 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
         <section>
-          <Sprig w={112} className="text-sage" />
-          <p className="mt-6 text-sm font-medium uppercase tracking-[.2em] text-gold-ink">Wedding photobooth</p>
+          <Dove w={88} className="text-accent" />
+          <p className="mt-6 text-sm font-medium uppercase tracking-[.2em] text-gold-ink">Christening photobooth</p>
           <h1 className="mt-3 font-serif text-[clamp(44px,7vw,76px)] font-semibold leading-[1.02] tracking-tight">Your phone is<br />the photobooth.</h1>
-          <p className="mt-5 max-w-md text-lg leading-8 text-[#4A453E]">Take framed photo strips with your friends at the reception. No app, no sign-up. Just scan and smile.</p>
+          <p className="mt-5 max-w-md text-lg leading-8 text-[#424D5B]">Take framed photo strips with your friends at the christening party. No app, no sign-up. Just scan and smile.</p>
 
           <form onSubmit={(e) => { e.preventDefault(); if (clean.length >= 4) router.push(`/e/${clean}`); }} className="mt-8 max-w-md rounded-3xl border border-line bg-surface p-5 shadow-soft" aria-labelledby="join-title">
             <h2 id="join-title" className="font-serif text-2xl font-semibold leading-8">Join your event</h2>
@@ -70,7 +70,7 @@ export default function Home() {
             <div className="mt-1.5 flex gap-2">
               <input id="code" inputMode="text" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. K7M2QX"
                 className="h-14 min-w-0 flex-1 rounded-2xl border-[1.5px] border-field bg-surface px-4 text-center font-mono text-2xl font-semibold uppercase tracking-[.3em] placeholder:text-base placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15" />
-              <button disabled={clean.length < 4} className="flex h-14 shrink-0 items-center gap-2 rounded-2xl bg-primary px-5 text-lg font-semibold text-ivory shadow-[0_8px_24px_rgba(74,99,71,.28)] transition active:scale-[.98] disabled:opacity-50 disabled:shadow-none">
+              <button disabled={clean.length < 4} className="flex h-14 shrink-0 items-center gap-2 rounded-2xl bg-primary px-5 text-lg font-semibold text-ivory shadow-[0_8px_24px_rgba(61,98,135,.28)] transition active:scale-[.98] disabled:opacity-50 disabled:shadow-none">
                 Start<Icon name="next" size={20} />
               </button>
             </div>
@@ -84,7 +84,7 @@ export default function Home() {
         <ul className="mx-auto grid max-w-6xl gap-6 px-5 py-10 sm:grid-cols-3 sm:px-8">
           {POINTS.map((p) => (
             <li key={p.title} className="flex gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sage-tint text-primary"><Icon name={p.icon} size={22} /></span>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-tint text-primary"><Icon name={p.icon} size={22} /></span>
               <div><h3 className="font-serif text-xl font-semibold leading-7">{p.title}</h3><p className="mt-1 text-[15px] leading-6 text-muted">{p.text}</p></div>
             </li>
           ))}

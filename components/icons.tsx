@@ -1,3 +1,5 @@
+import { CROSS_PATH, DOVE_PATH } from "@/lib/motifs";
+
 const P: Record<string, React.ReactNode> = {
   camera: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
   flip: <><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" /><path d="M18 3v4h-4M6 21v-4h4" /></>,
@@ -34,7 +36,15 @@ export function Icon({ name, size = 24, sw = 1.8, className }: { name: IconName;
   );
 }
 
-export function Sprig({ w = 120, className = "text-sage" }: { w?: number; className?: string }) {
+export function Dove({ w = 96, className = "text-accent" }: { w?: number; className?: string }) {
+  return (
+    <svg width={w} height={w * 0.8} viewBox="0 0 120 96" fill="currentColor" aria-hidden="true" className={className}>
+      <path d={DOVE_PATH} />
+    </svg>
+  );
+}
+
+export function Sprig({ w = 120, className = "text-accent" }: { w?: number; className?: string }) {
   return (
     <svg width={w} height={w * 0.4} viewBox="0 0 120 48" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className={className}>
       <path d="M4 30 C30 28 60 20 116 12" /><path d="M28 27 C24 18 30 12 38 10 C40 18 36 24 28 27Z" /><path d="M50 24 C48 34 54 40 62 40 C64 32 58 26 50 24Z" />
@@ -46,7 +56,7 @@ export function Sprig({ w = 120, className = "text-sage" }: { w?: number; classN
 export function Divider({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-center gap-3 ${className}`} aria-hidden="true">
-      <span className="h-px flex-1 bg-gold" /><span className="size-[7px] rotate-45 bg-gold" /><span className="h-px flex-1 bg-gold" />
+      <span className="h-px flex-1 bg-gold" /><svg width="10" height="14" viewBox="31 8 58 80" className="fill-gold"><path d={CROSS_PATH} /></svg><span className="h-px flex-1 bg-gold" />
     </div>
   );
 }

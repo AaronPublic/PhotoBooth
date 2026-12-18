@@ -2,13 +2,14 @@ import { applyFilter, FilterId } from "./filters";
 import type { Frame } from "./frames";
 import type { Layout } from "./layouts";
 import { Caption, coverCrop, loadImage } from "./canvas";
+import { CROSS_PATH, DOVE_PATH } from "./motifs";
 
 export type Bg = { type: "color"; color: string } | { type: "gradient"; from: string; to: string; angle: number } | { type: "image"; url: string };
 type Base = { id: string; x: number; y: number; w: number; h: number; rotate: number };
 export type SlotItem = Base & { kind: "slot"; radius: number; borderWidth: number; borderColor: string };
 export type TextSource = "names" | "date" | "hashtag" | "datehash" | "custom";
 export type TextItem = Base & { kind: "text"; source: TextSource; text: string; font: "script" | "serif" | "sans"; size: number; weight: number; color: string; align: "left" | "center" | "right"; spacing: number };
-export type ShapeItem = Base & { kind: "shape"; shape: "rect" | "sprig"; fill: string; stroke: string; strokeWidth: number; radius: number; opacity: number };
+export type ShapeItem = Base & { kind: "shape"; shape: "rect" | "sprig" | "dove" | "cross"; fill: string; stroke: string; strokeWidth: number; radius: number; opacity: number };
 export type ImageItem = Base & { kind: "image"; url: string; opacity: number; fit: "cover" | "contain"; radius: number };
 export type Item = SlotItem | TextItem | ShapeItem | ImageItem;
 export type Spec = { width: number; height: number; bg: Bg; items: Item[] };
@@ -58,14 +59,14 @@ function drawPlaceholder(ctx: CanvasRenderingContext2D, s: SlotItem, n: number, 
   ctx.clip();
   if (mode === "gray") { ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(s.x, s.y, s.w, s.h); ctx.restore(); return; }
   const g = ctx.createLinearGradient(s.x, s.y, s.x + s.w, s.y + s.h);
-  g.addColorStop(0, ["#CDBB9C", "#B7C5A8", "#DBBBA8", "#B9B7C9"][n % 4]);
-  g.addColorStop(1, ["#8F8A6E", "#6F8566", "#9B6E5C", "#6E6A8F"][n % 4]);
+  g.addColorStop(0, ["#BCD2E6", "#E8CCD0", "#E6D5AE", "#C3DACF"][n % 4]);
+  g.addColorStop(1, ["#6C8CAD", "#A9787F", "#9C8454", "#6F9384"][n % 4]);
   ctx.fillStyle = g;
   ctx.fillRect(s.x, s.y, s.w, s.h);
   const k = Math.min(s.w / 200, s.h / 160) * 1.1;
   ctx.translate(s.x + s.w / 2 - 100 * k, s.y + s.h - 160 * k);
   ctx.scale(k, k);
-  ctx.fillStyle = "rgba(250,247,242,0.5)";
+  ctx.fillStyle = "rgba(251,249,246,0.5)";
   ctx.beginPath(); ctx.arc(72, 62, 20, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.arc(130, 58, 22, 0, 7); ctx.fill();
   ctx.fill(new Path2D("M30 160C30 118 50 98 72 98C94 98 114 118 114 160Z"));
@@ -151,6 +152,11 @@ export async function renderSpec(canvas: HTMLCanvasElement, spec: Spec, o: Rende
         rrect(ctx, it.x, it.y, it.w, it.h, it.radius);
         if (it.fill) { ctx.fillStyle = it.fill; ctx.fill(); }
         if (it.stroke && it.strokeWidth > 0) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.strokeWidth; ctx.stroke(); }
+      } else if (it.shape === "dove" || it.shape === "cross") {
+        // Solid motifs, coloured by the stroke swatch. Both are drawn on a 120 × 96 box.
+        ctx.translate(it.x, it.y); ctx.scale(it.w / 120, it.w / 120);
+        ctx.fillStyle = it.stroke;
+        ctx.fill(new Path2D(it.shape === "dove" ? DOVE_PATH : CROSS_PATH));
       } else {
         ctx.translate(it.x, it.y); ctx.scale(it.w / 120, it.w / 120);
         ctx.strokeStyle = it.stroke; ctx.lineCap = "round"; ctx.lineWidth = Math.max(1, it.strokeWidth) * (120 / it.w);
@@ -175,8 +181,9 @@ export function specFromBuiltin(layout: Layout, frame: Frame): Spec {
   const items: Item[] = [];
   const m = Math.round(W * 0.012) + 6;
   const shape = (p: Partial<ShapeItem> & Pick<ShapeItem, "x" | "y" | "w" | "h">): ShapeItem => ({ id: uid(), kind: "shape", shape: "rect", rotate: 0, fill: "", stroke: "#C9A96E", strokeWidth: Math.max(2, W * 0.003), radius: 0, opacity: 1, ...p });
-  if (frame.decor === "gold" || frame.decor === "night") items.push(shape({ x: m, y: m, w: W - m * 2, h: H - m * 2 }));
+  if (frame.decor !== "none" && frame.decor !== "botanical") items.push(shape({ x: m, y: m, w: W - m * 2, h: H - m * 2 }));
   if (frame.decor === "gold") items.push(shape({ x: m * 1.8, y: m * 1.8, w: W - m * 3.6, h: H - m * 3.6, opacity: 0.6, strokeWidth: Math.max(1, W * 0.0015) }));
+  if (frame.decor === "dove" || frame.decor === "cross") items.push(shape({ shape: frame.decor, x: W - W * 0.14 - m * 2.5, y: layout.captionY - 4, w: W * 0.14, h: W * 0.112, stroke: frame.sub, opacity: 0.85 }));
   if (frame.decor === "botanical") items.push(shape({ shape: "sprig", x: W - W * 0.3 - m, y: layout.captionY - 8, w: W * 0.3, h: W * 0.12, stroke: "#9CAF88", strokeWidth: 1.5 }));
   layout.slots.forEach((s) => items.push({ id: uid(), kind: "slot", x: s.x, y: s.y, w: s.w, h: s.h, rotate: 0, radius: 0, borderWidth: Math.max(3, W * 0.005), borderColor: frame.edge }));
   const area = H - layout.captionY;

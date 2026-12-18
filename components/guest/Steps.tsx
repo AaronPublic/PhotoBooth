@@ -1,27 +1,25 @@
 "use client";
 import { useState } from "react";
 import { ActionBar, Button, H1, Header, Lead, Toast } from "@/components/ui";
-import { Divider, Icon, Sprig } from "@/components/icons";
+import { Divider, Dove, Icon } from "@/components/icons";
 import type { Layout } from "@/lib/layouts";
-import type { Frame } from "@/lib/frames";
 import { Caption } from "@/lib/composeStrip";
 import { TemplateThumb } from "@/components/admin/TemplateThumb";
 import type { Spec } from "@/lib/template";
-import { FramePreview } from "./FramePreview";
 
 export function Welcome(p: { names: string; dateText: string; onStart: () => void; galleryHref: string }) {
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col items-center px-8 pb-7 pt-14 text-center">
-      <Sprig w={132} />
-      <div className="mt-6 text-sm font-medium uppercase tracking-[.2em] text-gold-ink">We&apos;re getting married</div>
+      <Dove w={96} className="text-accent" />
+      <div className="mt-6 text-sm font-medium uppercase tracking-[.2em] text-gold-ink">A christening celebration</div>
       <h1 className="mt-3 font-script text-[64px] font-normal leading-[72px]">{p.names}</h1>
       {p.dateText && <div className="mt-3 font-serif text-2xl font-semibold uppercase leading-8 tracking-[.14em]">{p.dateText}</div>}
       <Divider className="my-5 w-52" />
-      <p className="max-w-[300px] text-[17px] leading-[26px] text-[#4A453E]">Smile with us! Take a photo in under 30 seconds and keep it forever. <i>Salamat sa pagdalo.</i></p>
+      <p className="max-w-[300px] text-[17px] leading-[26px] text-[#424D5B]">Celebrate this blessed day with us. Take a photo in under 30 seconds and keep it forever. <i>Salamat sa pagdalo.</i></p>
       <div className="flex-1" />
-      <button onClick={p.onStart} className="anim-breathe mt-8 flex h-14 w-full items-center justify-center gap-2.5 rounded-[20px] bg-primary text-lg font-semibold text-ivory shadow-[0_8px_24px_rgba(74,99,71,.28)] active:scale-[.98]"><Icon name="camera" size={26} />Start Photobooth</button>
-      <p className="mt-4 max-w-80 text-sm leading-5 text-muted">Walang sign-up. Your photos go to the couple. Other guests only see what you add to the gallery. No tracking.</p>
-      <Button variant="ghost" href={p.galleryHref}>See the wedding gallery</Button>
+      <button onClick={p.onStart} className="anim-breathe mt-8 flex h-14 w-full items-center justify-center gap-2.5 rounded-[20px] bg-primary text-lg font-semibold text-ivory shadow-[0_8px_24px_rgba(61,98,135,.28)] active:scale-[.98]"><Icon name="camera" size={26} />Start Photobooth</button>
+      <p className="mt-4 max-w-80 text-sm leading-5 text-muted">Walang sign-up. Your photos go to the family. Other guests only see what you add to the gallery. No tracking.</p>
+      <Button variant="ghost" href={p.galleryHref}>See the christening gallery</Button>
     </main>
   );
 }
@@ -66,7 +64,7 @@ export function LayoutStep(p: { layouts: Layout[]; specs: Record<string, Spec>; 
             const sel = l.id === p.value;
             return (
               <button key={l.id} aria-pressed={sel} onClick={() => p.onChange(l.id)}
-                className={`relative flex h-52 flex-col items-center rounded-[20px] px-2 pb-2.5 pt-3.5 transition active:scale-[.97] ${sel ? "border-2 border-primary bg-[#EEF3E8]" : "border-[1.5px] border-[#D9D0BD] bg-surface"}`}>
+                className={`relative flex h-52 flex-col items-center rounded-[20px] px-2 pb-2.5 pt-3.5 transition active:scale-[.97] ${sel ? "border-2 border-primary bg-[#E9F1F8]" : "border-[1.5px] border-[#CBD6E0] bg-surface"}`}>
                 {sel && <span className="absolute right-2.5 top-2.5 flex size-7 items-center justify-center rounded-full bg-primary text-ivory"><Icon name="check" size={18} sw={2.4} /></span>}
                 <span className="flex h-[116px] items-center justify-center"><LayoutIcon id={l.id} spec={p.specs[l.id]} caption={p.caption} /></span>
                 <span className="mt-2.5 text-lg font-semibold leading-6">{l.name}</span>
@@ -77,34 +75,6 @@ export function LayoutStep(p: { layouts: Layout[]; specs: Record<string, Spec>; 
         </div>
       </div>
       <ActionBar><Button onClick={p.onContinue}>Continue</Button></ActionBar>
-    </main>
-  );
-}
-
-export function FrameStep(p: { frames: Frame[]; layout: Layout; caption: Caption; value: string; onChange: (id: string) => void; onContinue: () => void; onBack: () => void }) {
-  const [i, setI] = useState(Math.max(0, p.frames.findIndex((f) => f.id === p.value)));
-  const choose = (n: number) => { setI(n); p.onChange(p.frames[n].id); };
-  return (
-    <main className="mx-auto min-h-dvh max-w-md pb-40">
-      <Header step={3} onBack={p.onBack} />
-      <div className="px-6 pt-12"><H1>Choose your frame</H1><Lead>Swipe to see more. Your names and date are already on it.</Lead></div>
-      <div className="mt-5 flex min-w-0 snap-x snap-mandatory items-start gap-4 overflow-x-auto px-[calc(50%-118px)] py-4"
-        onScroll={(e) => { const el = e.currentTarget; const n = Math.round(el.scrollLeft / 252); if (n !== i && n >= 0 && n < p.frames.length) choose(n); }}>
-        {p.frames.map((f, n) => (
-          <button key={f.id} onClick={() => { choose(n); }} aria-label={`${f.name} frame`} aria-pressed={n === i}
-            className={`w-[236px] min-w-0 shrink-0 snap-center rounded-sm shadow-soft transition ${n === i ? "outline outline-[3px] outline-offset-4 outline-primary" : "scale-[.92] opacity-70"}`}>
-            <FramePreview layout={p.layout} frame={f} caption={p.caption} className="block w-full" />
-          </button>
-        ))}
-      </div>
-      <div className="text-center">
-        <div className="flex justify-center gap-2" role="img" aria-label={`Frame ${i + 1} of ${p.frames.length}`}>
-          {p.frames.map((f, n) => <span key={f.id} className={`h-2 rounded ${n === i ? "w-6 bg-primary" : "w-2 bg-[#D9D0BD]"}`} />)}
-        </div>
-        <div className="mt-3 font-serif text-[26px] font-semibold leading-8">{p.frames[i].name}</div>
-        <div className="text-sm text-muted">{i + 1} of {p.frames.length} · swipe for more</div>
-      </div>
-      <ActionBar><Button onClick={p.onContinue}>Use this frame</Button></ActionBar>
     </main>
   );
 }

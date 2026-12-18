@@ -7,11 +7,11 @@ const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", subsets: ["
 const script = Great_Vibes({ variable: "--font-great-vibes", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
-  title: "Wedding Photobooth",
+  title: "Christening Photobooth",
   description: "Your phone is the photobooth.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#FAF7F2" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#FBF9F6" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -50,7 +50,7 @@ export function CameraStage(p: Props) {
       <main className="mx-auto min-h-dvh max-w-md px-6 pb-56 pt-4">
         {fileInput}
         <IconButton icon="close" label="Close" size={48} onClick={p.onClose} />
-        <div className="mt-6 flex size-[88px] items-center justify-center rounded-full bg-sage-tint text-primary"><span className="relative"><Icon name="camera" size={44} sw={1.6} /><span className="absolute inset-0 flex items-center justify-center"><Icon name="slash" size={56} sw={2} /></span></span></div>
+        <div className="mt-6 flex size-[88px] items-center justify-center rounded-full bg-accent-tint text-primary"><span className="relative"><Icon name="camera" size={44} sw={1.6} /><span className="absolute inset-0 flex items-center justify-center"><Icon name="slash" size={56} sw={2} /></span></span></div>
         <H1 className="mt-4">{error === "denied" ? "Camera is blocked" : "We can't find a camera"}</H1>
         <Lead>{error === "denied" ? "No worries, it's a 10-second fix. Your phone just needs your OK." : "Try another browser, or upload a photo from your gallery instead."}</Lead>
         {error === "denied" && (
