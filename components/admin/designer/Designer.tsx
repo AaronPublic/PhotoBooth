@@ -373,8 +373,8 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
                 return (
                   <li key={it.id} className={cx("flex items-center gap-1 rounded-lg pr-1", sel === it.id ? "bg-sage-tint" : "hover:bg-paper")}>
                     <button onClick={() => setSel(it.id)} className="flex h-9 min-w-0 flex-1 items-center gap-2 px-2 text-left text-sm"><Icon name={itemIcon(it)} size={15} className="shrink-0 text-muted" /><span className="truncate">{itemName(it, slotNumbers[idx])}</span></button>
-                    <button onClick={() => reorder(it.id, 1)} aria-label="Bring forward" className="flex size-7 items-center justify-center rounded text-muted hover:bg-surface">↑</button>
-                    <button onClick={() => reorder(it.id, -1)} aria-label="Send backward" className="flex size-7 items-center justify-center rounded text-muted hover:bg-surface">↓</button>
+                    <button onClick={() => reorder(it.id, 1)} aria-label="Bring forward" className="h-7 rounded px-1.5 text-xs text-muted hover:bg-surface">Up</button>
+                    <button onClick={() => reorder(it.id, -1)} aria-label="Send backward" className="h-7 rounded px-1.5 text-xs text-muted hover:bg-surface">Down</button>
                   </li>
                 );
               })}
@@ -435,8 +435,8 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
                 <Num label="Rotate" unit="°" value={selected.rotate} onFocus={begin} onChange={(v) => patch(selected.id, { rotate: v })} />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <Btn variant="secondary" className="h-9 text-sm" onClick={() => center("x")}>Center ↔</Btn>
-                <Btn variant="secondary" className="h-9 text-sm" onClick={() => center("y")}>Center ↕</Btn>
+                <Btn variant="secondary" className="h-9 text-sm" onClick={() => center("x")}>Center horizontally</Btn>
+                <Btn variant="secondary" className="h-9 text-sm" onClick={() => center("y")}>Center vertically</Btn>
               </div>
             </Panel>
 
