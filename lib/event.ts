@@ -1,0 +1,16 @@
+export type EventInfo = {
+  id: string;
+  name: string;
+  event_date: string | null;
+  layout_ids: string[];
+  couple_names: string;
+  hashtag: string;
+};
+
+export const coupleOf = (e: Pick<EventInfo, "name" | "couple_names">) => e.couple_names || e.name;
+
+export function formatDate(d: string | null) {
+  if (!d) return "";
+  return new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
+export const shortDate = (d: string | null) => (d ? d.split("-").reverse().join(".") : "");
