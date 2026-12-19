@@ -47,6 +47,16 @@ export function GuestFlow({ code }: { code: string }) {
   const frame = getFrame(frames, event?.frame_id);
   const caption: Caption = useMemo(() => event ? { names: coupleOf(event), date: shortDate(event.event_date), hashtag: event.hashtag } : { names: "", date: "", hashtag: "" }, [event]);
 
+  const loadDesignsAndTemplates = useCallback(async (ev: EventInfo) => {
+    const sb = supabase();
+    const { data: rows } = await sb.from("designs").select("id,name,background_url,text_color").eq("event_id", ev.id);
+    if (rows?.length) setFrames([...FRAMES, ...rows.map(frameFromDesign)]);
+    const { data: tp } = await sb.from("templates").select("id,name,spec").eq("event_id", ev.id).eq("published", true).order("created_at");
+    const tpl = ((tp ?? []) as { id: string; name: string; spec: unknown }[]).flatMap((r) => { const sp = cleanSpec(r.spec); return sp && sp.items.some((i) => i.kind === "slot") ? [{ id: r.id, name: r.name, spec: sp }] : []; });
+    setTemplates(tpl);
+    if (!LAYOUTS.some((l) => ev.layout_ids.includes(l.id)) && tpl.length) setLayoutId(`tpl:${tpl[0].id}`);
+  }, []);
+
   useEffect(() => {
     (async () => {
       try {
@@ -62,17 +72,12 @@ export function GuestFlow({ code }: { code: string }) {
         const saved = localStorage.getItem(BOOTH.nameKey) ?? "";
         const { data: g } = await sb.from("guests").select("display_name").eq("event_id", ev.id).eq("user_id", user.id).maybeSingle();
         if (g) { setName(g.display_name === "Guest" ? saved : g.display_name); setJoined(true); } else setName(saved);
-        const { data: rows } = await sb.from("designs").select("id,name,background_url,text_color").eq("event_id", ev.id);
-        if (rows?.length) setFrames([...FRAMES, ...rows.map(frameFromDesign)]);
-        const { data: tp } = await sb.from("templates").select("id,name,spec").eq("event_id", ev.id).eq("published", true).order("created_at");
-        const tpl = ((tp ?? []) as { id: string; name: string; spec: unknown }[]).flatMap((r) => { const sp = cleanSpec(r.spec); return sp && sp.items.some((i) => i.kind === "slot") ? [{ id: r.id, name: r.name, spec: sp }] : []; });
-        setTemplates(tpl);
-        if (!LAYOUTS.some((l) => ev.layout_ids.includes(l.id)) && tpl.length) setLayoutId(`tpl:${tpl[0].id}`);
+        await loadDesignsAndTemplates(ev);
       } catch (e) {
         setLoadErr((e as Error).message);
       }
     })();
-  }, [code]);
+  }, [code, loadDesignsAndTemplates]);
 
   async function join(n: string) {
     setBusy(true);
@@ -93,7 +98,13 @@ export function GuestFlow({ code }: { code: string }) {
 
   async function nameDone(skip: boolean) {
     if (skip) setName("");
-    if (await join(skip ? "" : name)) setStep("layout");
+    if (await join(skip ? "" : name)) {
+      if (event) {
+        setBusy(true);
+        try { await loadDesignsAndTemplates(event); } finally { setBusy(false); }
+      }
+      setStep("layout");
+    }
   }
 
   const upload = useCallback(async (): Promise<boolean> => {
