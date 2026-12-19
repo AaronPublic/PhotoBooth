@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Your phone is the photobooth.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#FBF9F6" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#FCF8F5" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
