@@ -2,12 +2,16 @@
 import { useEffect, useRef } from "react";
 import { ActionBar, Button, H1, Lead } from "@/components/ui";
 import { Icon } from "@/components/icons";
+import { ZOB } from "@/config/landing";
 import { CanvasView } from "./CanvasView";
 
 export function Processing({ progress, label }: { progress: number; label: string }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center px-8 pt-24 text-center">
-      <div className="shimmer h-40 w-28 rounded-sm shadow-lift" aria-hidden="true" />
+      {ZOB.waiting
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={ZOB.waiting} alt="" aria-hidden="true" className="anim-breathe h-44 w-auto rounded-[28px] border-[6px] border-surface object-cover shadow-lift" />
+        : <div className="shimmer h-40 w-28 rounded-sm shadow-lift" aria-hidden="true" />}
       <H1 className="mt-14">Creating your photo…</H1>
       <Lead>Adding your frame and filter. Konting hintay lang!</Lead>
       <div className="mt-7 h-2 w-70 overflow-hidden rounded bg-line" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Creating your photo">
@@ -67,7 +71,7 @@ export function Review(p: { source: HTMLCanvasElement | null; shared: boolean; u
   );
 }
 
-const PETALS = [[40, 60, -30, "#EBC4C9", 1, 0], [310, 40, 25, "#9DB9D3", 1.2, 0.3], [120, 24, 50, "#C9A96E", 1, 0.6], [250, 96, -50, "#CFE0EE", 0.9, 0.2], [20, 190, 20, "#9DB9D3", 0.8, 0.9], [340, 210, -20, "#EBC4C9", 1.1, 0.5], [190, 70, 10, "#CFE0EE", 0.8, 0.1], [74, 130, -60, "#C9A96E", 0.9, 0.7], [296, 150, 40, "#C9A96E", 0.8, 0.4]] as const;
+const PETALS = [[40, 60, -30, "#EBADA7", 1, 0], [310, 40, 25, "#8FAACB", 1.2, 0.3], [120, 24, 50, "#D2C677", 1, 0.6], [250, 96, -50, "#CC7C72", 0.9, 0.2], [20, 190, 20, "#8FAACB", 0.8, 0.9], [340, 210, -20, "#EBADA7", 1.1, 0.5], [190, 70, 10, "#B9AF5F", 0.8, 0.1], [74, 130, -60, "#D2C677", 0.9, 0.7], [296, 150, 40, "#CC7C72", 0.8, 0.4]] as const;
 
 export function Success(p: { names: string; hashtag: string; shared: boolean; onAnother: () => void; galleryHref: string }) {
   return (
@@ -75,9 +79,16 @@ export function Success(p: { names: string; hashtag: string; shared: boolean; on
       {PETALS.map(([x, y, r, c, s, d], i) => (
         <svg key={i} className="anim-petal absolute" style={{ left: x, top: y - 60, animationDelay: `${d}s`, transform: `rotate(${r}deg)` }} width={22 * s} height={30 * s} viewBox="0 0 22 30" aria-hidden="true"><path d="M11 1C20 9 21 22 11 29C1 22 2 9 11 1Z" fill={c} /></svg>
       ))}
-      <div className="flex size-[88px] items-center justify-center rounded-full border-2 border-gold"><span className="flex size-[68px] items-center justify-center rounded-full bg-primary text-ivory"><Icon name="check" size={38} sw={2.6} /></span></div>
+      {ZOB.thanks ? (
+        <div className="relative">
+          <div aria-hidden="true" className="absolute -inset-2.5 rounded-full bg-gradient-to-br from-blossom/70 via-grass/50 to-sky/70" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={ZOB.thanks} alt="Zob smiling" className="relative size-40 rounded-full border-[5px] border-surface object-cover shadow-lift" />
+          <span className="absolute -bottom-1 -right-1 flex size-12 items-center justify-center rounded-full border-[3px] border-surface bg-primary text-ivory"><Icon name="check" size={26} sw={2.6} /></span>
+        </div>
+      ) : <div className="flex size-[88px] items-center justify-center rounded-full border-2 border-gold"><span className="flex size-[68px] items-center justify-center rounded-full bg-primary text-ivory"><Icon name="check" size={38} sw={2.6} /></span></div>}
       <h1 className="mt-5 font-serif text-[52px] font-semibold leading-[56px]">Salamat!</h1>
-      <p className="mt-2 max-w-[300px] text-[17px] leading-[26px] text-[#424D5B]">{p.shared ? `Your photo is now in the christening gallery for ${p.names} to enjoy.` : `Your photo was sent to ${p.names}. Add it to the gallery anytime from My photos.`}</p>
+      <p className="mt-2 max-w-[300px] text-[17px] leading-[26px] text-body">{p.shared ? `Your photo is now in the christening gallery for ${p.names} to enjoy.` : `Your photo was sent to ${p.names}. Add it to the gallery anytime from My photos.`}</p>
       {p.hashtag && <div className="mt-8 text-sm uppercase tracking-[.16em] text-gold-ink">Tag us · {p.hashtag}</div>}
       <ActionBar>
         <Button icon="camera" onClick={p.onAnother}>Take another</Button>

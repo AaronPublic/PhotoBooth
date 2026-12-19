@@ -44,6 +44,32 @@ export function Dove({ w = 96, className = "text-accent" }: { w?: number; classN
   );
 }
 
+/** A little spring bouquet in the event palette (Berry, Blossom, Sky, Grass, Thicket). Decorative only. */
+export function Bloom({ w = 96, className = "" }: { w?: number; className?: string }) {
+  const petals = (cx: number, cy: number, r: number, fill: string, n = 5, rot = 0) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = (i * 360) / n + rot;
+      return <ellipse key={i} cx={cx} cy={cy - r} rx={r * 0.62} ry={r} fill={fill} transform={`rotate(${a} ${cx} ${cy})`} />;
+    });
+  return (
+    <svg width={w} height={w * 0.8} viewBox="0 0 120 96" aria-hidden="true" className={className}>
+      {/* stems + leaves */}
+      <g fill="none" stroke="#9A9350" strokeWidth="2.2" strokeLinecap="round">
+        <path d="M60 50 C60 66 59 80 58 94" /><path d="M33 46 C40 62 50 78 57 92" /><path d="M88 44 C80 62 68 78 60 92" />
+      </g>
+      <path d="M58 76 C46 74 38 66 36 56 C48 58 56 66 58 76Z" fill="#B9AF5F" />
+      <path d="M60 70 C70 66 80 58 84 48 C72 50 63 58 60 70Z" fill="#D2C677" />
+      {/* side flowers */}
+      {petals(32, 40, 8.5, "#8FAACB", 5, 18)}<circle cx="32" cy="40" r="4.2" fill="#F4E6B8" />
+      {petals(89, 38, 8.5, "#EBADA7", 5, -10)}<circle cx="89" cy="38" r="4.2" fill="#F4E6B8" />
+      {/* main flower */}
+      {petals(60, 34, 13, "#CC7C72", 5)}{petals(60, 34, 8, "#EBADA7", 5, 36)}<circle cx="60" cy="34" r="5.5" fill="#D2C677" />
+      {/* buds */}
+      <circle cx="46" cy="16" r="3.2" fill="#EBADA7" /><circle cx="76" cy="14" r="2.6" fill="#8FAACB" /><circle cx="104" cy="22" r="2.4" fill="#D2C677" /><circle cx="16" cy="24" r="2.4" fill="#CC7C72" />
+    </svg>
+  );
+}
+
 export function Sprig({ w = 120, className = "text-accent" }: { w?: number; className?: string }) {
   return (
     <svg width={w} height={w * 0.4} viewBox="0 0 120 48" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className={className}>

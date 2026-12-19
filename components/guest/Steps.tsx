@@ -1,25 +1,62 @@
 "use client";
 import { useState } from "react";
 import { ActionBar, Button, H1, Header, Lead, Toast } from "@/components/ui";
-import { Divider, Dove, Icon } from "@/components/icons";
+import { Bloom, Divider, Icon } from "@/components/icons";
+import { LANDING, ZOB } from "@/config/landing";
 import type { Layout } from "@/lib/layouts";
 import { Caption } from "@/lib/composeStrip";
 import { TemplateThumb } from "@/components/admin/TemplateThumb";
 import type { Spec } from "@/lib/template";
 
+const bold = (t: string) => t.split(/\*\*(.+?)\*\*/g).map((s, i) => (i % 2 ? <b key={i} className="font-semibold text-ink">{s}</b> : s));
+
 export function Welcome(p: { names: string; dateText: string; onStart: () => void; galleryHref: string }) {
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col items-center px-8 pb-7 pt-14 text-center">
-      <Dove w={96} className="text-accent" />
-      <div className="mt-6 text-sm font-medium uppercase tracking-[.2em] text-gold-ink">A christening celebration</div>
-      <h1 className="mt-3 font-script text-[64px] font-normal leading-[72px]">{p.names}</h1>
-      {p.dateText && <div className="mt-3 font-serif text-2xl font-semibold uppercase leading-8 tracking-[.14em]">{p.dateText}</div>}
-      <Divider className="my-5 w-52" />
-      <p className="max-w-[300px] text-[17px] leading-[26px] text-[#424D5B]">Celebrate this blessed day with us. Take a photo in under 30 seconds and keep it forever. <i>Salamat sa pagdalo.</i></p>
-      <div className="flex-1" />
-      <button onClick={p.onStart} className="anim-breathe mt-8 flex h-14 w-full items-center justify-center gap-2.5 rounded-[20px] bg-primary text-lg font-semibold text-ivory shadow-[0_8px_24px_rgba(61,98,135,.28)] active:scale-[.98]"><Icon name="camera" size={26} />Start Photobooth</button>
+    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col items-center overflow-hidden px-7 pb-7 pt-12 text-center">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 size-64 rounded-full bg-blossom/25 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-28 top-40 size-72 rounded-full bg-sky/20 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-20 bottom-24 size-60 rounded-full bg-grass/25 blur-3xl" />
+
+      <Bloom w={88} className="relative" />
+      <div className="relative mt-5 font-serif text-lg font-semibold uppercase tracking-[.22em] text-gold-ink">{LANDING.eyebrow}</div>
+      <h1 className="relative mt-1 font-script text-[60px] font-normal leading-[68px] text-ink">{p.names}</h1>
+      {p.dateText && <div className="relative mt-2 font-serif text-xl font-semibold uppercase leading-7 tracking-[.16em] text-primary">{p.dateText}</div>}
+
+      <figure className="relative mt-7">
+        <div aria-hidden="true" className="absolute -inset-3 rounded-full bg-gradient-to-br from-blossom/60 via-grass/40 to-sky/60" />
+        <div className="relative size-56 overflow-hidden rounded-full border-[6px] border-surface bg-paper shadow-lift">
+          {LANDING.photoUrl
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={LANDING.photoUrl} alt={LANDING.photoAlt} className="size-full object-cover" />
+            : <span className="flex size-full items-center justify-center bg-gradient-to-br from-blossom/40 to-sky/40"><Bloom w={110} /></span>}
+        </div>
+      </figure>
+
+      <Divider className="my-7 w-52" />
+
+      <section className="relative w-full rounded-[28px] border border-line bg-surface/85 px-6 py-7 text-left shadow-soft">
+        <h2 className="text-center font-script text-[42px] leading-[48px] text-primary">{LANDING.greeting}</h2>
+        {LANDING.message.map((m, i) => <p key={i} className="mt-4 text-[17px] leading-[27px] text-body">{m}</p>)}
+      </section>
+
+      <section className="relative mt-5 w-full rounded-[28px] border border-line bg-surface/85 px-5 py-6 text-left shadow-soft" aria-labelledby="how-title">
+        <h2 id="how-title" className="px-1 font-serif text-[22px] font-semibold leading-7">{LANDING.stepsTitle}</h2>
+        <ol className="mt-4 space-y-3">
+          {LANDING.steps.map((s, i) => (
+            <li key={i} className="flex gap-3.5">
+              <span className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold text-surface ${["bg-primary", "bg-sky-dk", "bg-thicket-dk"][i % 3]}`}>{i + 1}</span>
+              <span className="pt-1 text-base leading-6 text-body">{bold(s)}</span>
+            </li>
+          ))}
+        </ol>
+        {LANDING.tip && <p className="mt-5 flex gap-2.5 rounded-2xl bg-accent-tint px-4 py-3 text-[15px] leading-[22px] text-body"><Icon name="ext" size={20} className="mt-0.5 shrink-0 text-sky-dk" />{LANDING.tip}</p>}
+      </section>
+
+      <p className="relative mt-8 font-script text-[38px] leading-[44px] text-ink">{LANDING.closing}</p>
+      <button onClick={p.onStart} className="anim-breathe relative mt-5 flex h-14 w-full items-center justify-center gap-2.5 rounded-[20px] bg-primary text-lg font-semibold text-surface shadow-[0_8px_24px_rgba(164,84,75,.3)] active:scale-[.98]"><Icon name="camera" size={26} />Start Photobooth</button>
       <p className="mt-4 max-w-80 text-sm leading-5 text-muted">Walang sign-up. Your photos go to the family. Other guests only see what you add to the gallery. No tracking.</p>
       <Button variant="ghost" href={p.galleryHref}>See the christening gallery</Button>
+      {LANDING.credit && <p className="mt-3 text-xs text-muted">{LANDING.credit}</p>}
     </main>
   );
 }
@@ -28,7 +65,14 @@ export function NameStep(p: { value: string; onChange: (v: string) => void; onCo
   return (
     <main className="mx-auto min-h-dvh max-w-md pb-48">
       <Header step={1} onBack={p.onBack} />
-      <form className="px-6 pt-12" onSubmit={(e) => { e.preventDefault(); p.onContinue(); }}>
+      <form className="px-6 pt-10" onSubmit={(e) => { e.preventDefault(); p.onContinue(); }}>
+        {ZOB.hello && (
+          <div className="mb-5 flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={ZOB.hello} alt="" className="size-16 rounded-full border-[3px] border-surface object-cover shadow-soft ring-2 ring-blossom" />
+            <span className="relative rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 text-[15px] leading-5 text-body">Hi! I&apos;m Zob. Who&apos;s taking photos with me?</span>
+          </div>
+        )}
         <H1>What&apos;s your name?</H1>
         <Lead>We&apos;ll show it under your photo in the gallery. You can skip this.</Lead>
         <label htmlFor="gname" className="mt-8 block text-[15px] font-semibold">Your name <span className="font-normal text-muted">(optional)</span></label>
@@ -64,7 +108,7 @@ export function LayoutStep(p: { layouts: Layout[]; specs: Record<string, Spec>; 
             const sel = l.id === p.value;
             return (
               <button key={l.id} aria-pressed={sel} onClick={() => p.onChange(l.id)}
-                className={`relative flex h-52 flex-col items-center rounded-[20px] px-2 pb-2.5 pt-3.5 transition active:scale-[.97] ${sel ? "border-2 border-primary bg-[#E9F1F8]" : "border-[1.5px] border-[#CBD6E0] bg-surface"}`}>
+                className={`relative flex h-52 flex-col items-center rounded-[20px] px-2 pb-2.5 pt-3.5 transition active:scale-[.97] ${sel ? "border-2 border-primary bg-paper" : "border-[1.5px] border-line bg-surface"}`}>
                 {sel && <span className="absolute right-2.5 top-2.5 flex size-7 items-center justify-center rounded-full bg-primary text-ivory"><Icon name="check" size={18} sw={2.4} /></span>}
                 <span className="flex h-[116px] items-center justify-center"><LayoutIcon id={l.id} spec={p.specs[l.id]} caption={p.caption} /></span>
                 <span className="mt-2.5 text-lg font-semibold leading-6">{l.name}</span>

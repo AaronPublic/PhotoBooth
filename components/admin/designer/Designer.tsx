@@ -6,6 +6,7 @@ import { Icon, IconName } from "@/components/icons";
 import type { Caption } from "@/lib/canvas";
 import { FRAMES } from "@/lib/frames";
 import { LAYOUTS } from "@/lib/layouts";
+import { EVENT_PRESETS } from "@/lib/presets";
 import { supabase } from "@/lib/supabase";
 import { ImageItem, Item, renderSpec, resizeSpec, ShapeItem, SIZES, SlotItem, slotsOf, Spec, specFromBuiltin, TextItem, uid } from "@/lib/template";
 import { Color, Num, Panel, Row, Select, Seg } from "./controls";
@@ -294,9 +295,10 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
 
   const loadPreset = (key: string) => {
     const [lid, fid] = key.split(":");
+    const ev = lid === "event" ? EVENT_PRESETS.find((p) => p.id === fid) : undefined;
     const layout = LAYOUTS.find((l) => l.id === lid), frame = FRAMES.find((f) => f.id === fid);
-    if (!layout || !frame) return;
-    const next = specFromBuiltin(layout, frame);
+    if (!ev && (!layout || !frame)) return;
+    const next = ev ? ev.make() : specFromBuiltin(layout!, frame!);
     setConfirm({ title: "Replace the whole design?", text: "This swaps everything for the preset. You can undo it with Ctrl+Z.", run: () => { begin(); setSpec(next); setDirty(true); setSel(null); setConfirm(null); } });
   };
   const sizeKey = SIZES.find((s) => s.width === spec.width && s.height === spec.height)?.id ?? "custom";
@@ -325,7 +327,7 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
           <Panel title="Canvas">
             <Select label="Size" value={sizeKey} onChange={(v) => { const s = SIZES.find((z) => z.id === v); if (s) { begin(); apply((cur) => resizeSpec(cur, s.width, s.height)); } }}
               options={[...SIZES.map((s) => ({ value: s.id as string, label: s.name })), ...(sizeKey === "custom" ? [{ value: "custom", label: `Custom ${Math.round(spec.width)}×${Math.round(spec.height)}` }] : [])]} />
-            <Select label="Start from" value="" onChange={loadPreset} options={[{ value: "", label: "Choose a preset…" }, ...LAYOUTS.flatMap((l) => FRAMES.map((f) => ({ value: `${l.id}:${f.id}`, label: `${l.name} · ${f.name}` })))]} />
+            <Select label="Start from" value="" onChange={loadPreset} options={[{ value: "", label: "Choose a preset…" }, ...EVENT_PRESETS.map((p) => ({ value: `event:${p.id}`, label: p.name })), ...LAYOUTS.flatMap((l) => FRAMES.map((f) => ({ value: `${l.id}:${f.id}`, label: `${l.name} · ${f.name}` })))]} />
           </Panel>
 
           <Panel title="Background">
