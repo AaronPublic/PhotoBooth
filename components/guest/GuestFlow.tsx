@@ -48,6 +48,17 @@ export function GuestFlow({ code }: { code: string }) {
   const frame = getFrame(frames, event?.frame_id);
   const caption: Caption = useMemo(() => event ? { names: coupleOf(event), date: shortDate(event.event_date), hashtag: event.hashtag } : { names: "", date: "", hashtag: "" }, [event]);
 
+  // Only joined guests can read the event's designs (RLS), so call this after joining.
+  const loadDesigns = useCallback(async (ev: EventInfo) => {
+    const sb = supabase();
+    const { data: rows } = await sb.from("designs").select("id,name,background_url,text_color").eq("event_id", ev.id);
+    if (rows?.length) setFrames([...FRAMES, ...rows.map(frameFromDesign)]);
+    const { data: tp } = await sb.from("templates").select("id,name,spec").eq("event_id", ev.id).eq("published", true).order("created_at");
+    const tpl = ((tp ?? []) as { id: string; name: string; spec: unknown }[]).flatMap((r) => { const sp = cleanSpec(r.spec); return sp && sp.items.some((i) => i.kind === "slot") ? [{ id: r.id, name: r.name, spec: sp }] : []; });
+    setTemplates(tpl);
+    if (!LAYOUTS.some((l) => ev.layout_ids.includes(l.id)) && tpl.length) setLayoutId((cur) => (cur.startsWith("tpl:") ? cur : `tpl:${tpl[0].id}`));
+  }, []);
+
   useEffect(() => {
     (async () => {
       try {
@@ -57,30 +68,26 @@ export function GuestFlow({ code }: { code: string }) {
         const { data, error } = await sb.rpc("get_event_by_code", { p_code: code });
         if (error || !data?.length) throw new Error("Hindi mahanap ang event. Check the code on your table card.");
         const ev = data[0] as EventInfo;
-        setEvent(ev);
         if (!ev.layout_ids.includes("strip4") && !ev.layout_ids.includes("portrait") && !ev.layout_ids.includes("square")) setLayoutId("strip4");
         else if (!ev.layout_ids.includes("strip4")) setLayoutId(ev.layout_ids.find((id) => LAYOUTS.some((l) => l.id === id)) ?? "strip4");
         const saved = localStorage.getItem(BOOTH.nameKey) ?? "";
         const { data: g } = await sb.from("guests").select("display_name").eq("event_id", ev.id).eq("user_id", user.id).maybeSingle();
         if (g) { setName(g.display_name === "Guest" ? saved : g.display_name); setJoined(true); } else setName(saved);
-        const { data: rows } = await sb.from("designs").select("id,name,background_url,text_color").eq("event_id", ev.id);
-        if (rows?.length) setFrames([...FRAMES, ...rows.map(frameFromDesign)]);
-        const { data: tp } = await sb.from("templates").select("id,name,spec").eq("event_id", ev.id).eq("published", true).order("created_at");
-        const tpl = ((tp ?? []) as { id: string; name: string; spec: unknown }[]).flatMap((r) => { const sp = cleanSpec(r.spec); return sp && sp.items.some((i) => i.kind === "slot") ? [{ id: r.id, name: r.name, spec: sp }] : []; });
-        setTemplates(tpl);
-        if (!LAYOUTS.some((l) => ev.layout_ids.includes(l.id)) && tpl.length) setLayoutId(`tpl:${tpl[0].id}`);
+        if (g) await loadDesigns(ev);
+        setEvent(ev);
       } catch (e) {
         setLoadErr((e as Error).message);
       }
     })();
-  }, [code]);
+  }, [code, loadDesigns]);
 
   async function join(n: string) {
     setBusy(true);
     const clean = n.trim() || "Guest";
     const { error } = await supabase().rpc("join_event", { p_code: code, p_name: clean });
+    if (error) { setBusy(false); setLoadErr(error.message); return false; }
+    if (event) await loadDesigns(event);
     setBusy(false);
-    if (error) { setLoadErr(error.message); return false; }
     try { if (n.trim()) localStorage.setItem(BOOTH.nameKey, clean); else localStorage.removeItem(BOOTH.nameKey); } catch { /* private mode */ }
     setJoined(true);
     return true;
