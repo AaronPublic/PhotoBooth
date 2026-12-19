@@ -10,7 +10,7 @@ Guests scan a QR, join with a name, take photos with their phone camera, pick a 
 
 ## Routes
 - `/` enter event code · `/e/[code]` guest flow (welcome → name → layout → camera → review → success) · `/e/[code]/gallery` shared gallery + My photos
-- `/admin` family login + events · `/admin/[id]` QR, names/date/hashtag, welcome page (text and photos guests see after scanning), layouts, the strip design used on every layout, custom backgrounds (extra frames), all photos (zip)
+- `/admin` family login + events · `/admin/[id]` QR, names/date/hashtag, welcome page (text and photos guests see after scanning), layouts, the strip design used on every layout, custom backgrounds (extra frames), all photos (zip). **Upload a finished design** places the photo boxes automatically: a PNG with see-through holes works best (any shape), flat designs with rectangular placeholder boxes also work
 
 ## Privacy model
 Every finished photo is uploaded privately: only that guest and the family can see it. A guest can tap **Add to gallery** to share it with other guests. Raw shots are never shared. Enforced by RLS (see migrations).

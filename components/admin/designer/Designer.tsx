@@ -395,10 +395,12 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
               {guides.y !== undefined && <div className="pointer-events-none absolute left-0 h-px w-full bg-[#E5484D]" style={{ top: guides.y * scale }} />}
               {spec.items.map((it, idx) => {
                 const on = it.id === sel;
+                // a full-canvas frame on top would swallow every click; it is still selectable in Layers
+                const through = !on && it.kind === "image" && it.w >= spec.width && it.h >= spec.height;
                 return (
                   <div key={it.id} role="button" tabIndex={0} aria-label={itemName(it, slotNumbers[idx])} aria-pressed={on}
                     onPointerDown={(e) => down(e, it, "move")} onPointerMove={move} onPointerUp={up} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setSel(it.id); }}
-                    className={cx("absolute touch-none", on ? "z-10 cursor-move outline outline-2 outline-primary" : "cursor-pointer hover:outline hover:outline-1 hover:outline-primary/60")}
+                    className={cx("absolute touch-none", through && "pointer-events-none", on ? "z-10 cursor-move outline outline-2 outline-primary" : "cursor-pointer hover:outline hover:outline-1 hover:outline-primary/60")}
                     style={{ left: it.x * scale, top: it.y * scale, width: it.w * scale, height: it.h * scale, transform: it.rotate ? `rotate(${it.rotate}deg)` : undefined }}>
                     {on && (<>
                       {HANDLES.map(({ h, style, cursor }) => (

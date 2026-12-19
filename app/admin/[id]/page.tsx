@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { DesignUpload } from "@/components/admin/DesignUpload";
 import { LandingEditor } from "@/components/admin/LandingEditor";
 import { AdminShell, Badge, Btn, Card, cx, Empty, Field, Input, Modal, SectionTitle, Stat, useAdminAuth } from "@/components/admin/kit";
 import { TemplateThumb } from "@/components/admin/TemplateThumb";
@@ -365,7 +366,7 @@ export default function EventAdmin() {
           <div className="space-y-6">
             <Card>
               <SectionTitle title="Your templates" hint="Design your own strip: move the photo placeholders, change the background, add text, borders and logos. Published templates appear in the guest booth."
-                right={<Link href={`/admin/${id}/designer`} className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-[15px] font-semibold text-ivory hover:bg-primary-dk"><Icon name="plus" size={18} />New template</Link>} />
+                right={<div className="flex flex-wrap gap-2"><DesignUpload eventId={id} caption={caption} flash={flash} onAdded={(t) => setTpls((x) => [t, ...x])} onPublish={togglePublish} /><Link href={`/admin/${id}/designer`} className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-[15px] font-semibold text-ivory hover:bg-primary-dk"><Icon name="plus" size={18} />New template</Link></div>} />
               {tpls.length === 0 ? (
                 <Empty icon="grid" title="No custom templates yet" text="Start from a blank canvas, or press Customize on any built-in style below to make it your own." action={<Link href={`/admin/${id}/designer`} className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-[15px] font-semibold text-ivory hover:bg-primary-dk"><Icon name="plus" size={18} />Design from scratch</Link>} />
               ) : (
