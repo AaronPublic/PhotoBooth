@@ -1,6 +1,15 @@
 import { CROSS_PATH, DOVE_PATH } from "@/lib/motifs";
 
 const P: Record<string, React.ReactNode> = {
+  text: <path d="M5 7V5h14v2M12 5v14M9 19h6" />,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M5 20c0-3.9 3.1-6 7-6s7 2.1 7 6" /></>,
+  hash: <path d="M5 9h15M4 15h15M10 4L8 20M16 4l-2 16" />,
+  frame: <><rect x="4" y="3" width="16" height="18" rx="1" /><rect x="7" y="6" width="10" height="12" /></>,
+  leaf: <><path d="M5 19C5 10 11 5 20 4c0 10-6 15-15 15z" /><path d="M5 19l8-8" /></>,
+  dove: <path d="M3 14c4 4 11 4 14-2l4-3-4-1c-1-3-5-3-6 0L5 4c-1 4 1 7 4 8z" />,
+  cross: <path d="M12 3v18M6 9h12" />,
+  up: <path d="M6 15l6-6 6 6" />,
+  down: <path d="M6 9l6 6 6-6" />,
   camera: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
   flip: <><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" /><path d="M18 3v4h-4M6 21v-4h4" /></>,
   close: <path d="M6 6l12 12M18 6L6 18" />,

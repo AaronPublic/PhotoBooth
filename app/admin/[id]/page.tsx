@@ -378,11 +378,13 @@ export default function EventAdmin() {
                       </Link>
                       <div className="flex flex-1 flex-col gap-3 p-4">
                         <div className="flex items-start justify-between gap-2"><h3 className="min-w-0 truncate font-semibold">{t.name}</h3><Badge tone={t.published ? "ok" : "neutral"}>{t.published ? "Live" : "Draft"}</Badge></div>
-                        <div className="mt-auto flex flex-wrap gap-2">
-                          <Link href={`/admin/${id}/designer?t=${t.id}`} className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-ivory hover:bg-primary-dk"><Icon name="sliders" size={16} />Customize</Link>
-                          <Btn variant="secondary" className="h-10 px-3 text-sm" onClick={() => togglePublish(t)}>{t.published ? "Unpublish" : "Publish"}</Btn>
-                          <button onClick={() => duplicateTpl(t)} aria-label={`Duplicate ${t.name}`} className="flex size-10 items-center justify-center rounded-xl border border-field hover:bg-paper"><Icon name="copy" size={16} /></button>
-                          <button onClick={() => setDelTpl(t)} aria-label={`Delete ${t.name}`} className="flex size-10 items-center justify-center rounded-xl border border-field text-danger hover:bg-danger-tint"><Icon name="trash" size={16} /></button>
+                        <div className="mt-auto space-y-2">
+                          <Link href={`/admin/${id}/designer?t=${t.id}`} className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-ivory hover:bg-primary-dk"><Icon name="sliders" size={16} />Customize</Link>
+                          <div className="flex gap-2">
+                            <Btn variant="secondary" className="min-w-0 flex-1 px-2 text-sm" onClick={() => togglePublish(t)}>{t.published ? "Unpublish" : "Publish"}</Btn>
+                            <button onClick={() => duplicateTpl(t)} aria-label={`Duplicate ${t.name}`} title="Duplicate" className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-field hover:bg-paper"><Icon name="copy" size={18} /></button>
+                            <button onClick={() => setDelTpl(t)} aria-label={`Delete ${t.name}`} title="Delete" className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-field text-danger hover:bg-danger-tint"><Icon name="trash" size={18} /></button>
+                          </div>
                         </div>
                       </div>
                     </li>
@@ -419,7 +421,7 @@ export default function EventAdmin() {
                       <div className="mt-auto flex flex-col gap-2 p-3">
                         <span className="text-sm font-semibold">{l.name} <span className="font-normal text-muted">{l.sub}</span></span>
                         <button role="switch" aria-checked={on} aria-label={`Offer ${l.name} to guests`} onClick={() => toggleLayout(l.id)} className="flex h-11 items-center gap-2.5 text-sm font-medium"><span className={cx("flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition", on ? "justify-end bg-primary" : "justify-start bg-[#CBD6E0]")}><span className="size-5 rounded-full bg-white shadow" /></span>{on ? "Available to guests" : "Hidden from guests"}</button>
-                        {!chosen.id.startsWith("custom:") && <Link href={`/admin/${id}/designer?from=${l.id}:${chosen.id}`} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-primary px-2.5 text-sm font-semibold text-primary hover:bg-accent-tint"><Icon name="sliders" size={14} />Customize</Link>}
+                        {!chosen.id.startsWith("custom:") && <Link href={`/admin/${id}/designer?from=${l.id}:${chosen.id}`} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-primary px-2.5 text-sm font-semibold text-primary hover:bg-accent-tint"><Icon name="sliders" size={14} />Customize</Link>}
                       </div>
                     </li>
                   );

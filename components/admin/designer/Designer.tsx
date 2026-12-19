@@ -9,7 +9,7 @@ import { LAYOUTS } from "@/lib/layouts";
 import { EVENT_PRESETS } from "@/lib/presets";
 import { supabase } from "@/lib/supabase";
 import { ImageItem, Item, renderSpec, resizeSpec, ShapeItem, SIZES, SlotItem, slotsOf, Spec, specFromBuiltin, TextItem, uid } from "@/lib/template";
-import { Color, Num, Panel, Row, Select, Seg } from "./controls";
+import { Color, Num, Panel, Select, Seg } from "./controls";
 
 type Handle = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
 type Drag = { id: string; mode: "move" | "resize" | "rotate"; handle?: Handle; sx: number; sy: number; orig: Item };
@@ -28,9 +28,12 @@ function itemName(i: Item, n: number) {
   return "Image";
 }
 function AddBtn({ icon, label, onClick }: { icon: IconName; label: string; onClick: () => void }) {
-  return <button onClick={onClick} className="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-left text-sm font-medium hover:border-primary hover:bg-accent-tint"><Icon name={icon} size={16} className="shrink-0 text-primary" /><span className="truncate">{label}</span></button>;
+  return <button onClick={onClick} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-1 py-2 text-center text-xs font-medium leading-4 hover:border-primary hover:bg-accent-tint"><Icon name={icon} size={20} className="shrink-0 text-primary" />{label}</button>;
 }
-const itemIcon = (i: Item): IconName => (i.kind === "slot" ? "camera" : i.kind === "image" ? "image" : i.kind === "text" ? "sliders" : "grid");
+function AddGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return <div role="group" aria-label={title}><div className="mb-1.5 text-xs font-medium text-muted">{title}</div><div className="grid grid-cols-3 gap-2">{children}</div></div>;
+}
+const itemIcon = (i: Item): IconName => (i.kind === "slot" ? "camera" : i.kind === "image" ? "image" : i.kind === "text" ? "text" : "frame");
 
 export type DesignerProps = {
   eventId: string;
@@ -355,18 +358,22 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
           </Panel>
 
           <Panel title="Add to design">
-            <div className="grid grid-cols-2 gap-2">
-              <AddBtn icon="camera" label="Photo slot" onClick={addSlot} />
-              <AddBtn icon="sliders" label="Text" onClick={() => addText("custom")} />
-              <AddBtn icon="users" label="Child's name" onClick={() => addText("names")} />
-              <AddBtn icon="calendar" label="Date" onClick={() => addText("date")} />
-              <AddBtn icon="grid" label="Hashtag" onClick={() => addText("hashtag")} />
-              <AddBtn icon="plus" label="Shape / border" onClick={() => addShape("rect")} />
-              <AddBtn icon="image" label="Sprig" onClick={() => addShape("sprig")} />
-              <AddBtn icon="image" label="Dove" onClick={() => addShape("dove")} />
-              <AddBtn icon="image" label="Cross" onClick={() => addShape("cross")} />
+            <AddGroup title="Basics">
+              <AddBtn icon="camera" label="Photo" onClick={addSlot} />
+              <AddBtn icon="text" label="Text" onClick={() => addText("custom")} />
               <AddBtn icon="image" label="Image / logo" onClick={pickImage} />
-            </div>
+            </AddGroup>
+            <AddGroup title="From event details">
+              <AddBtn icon="user" label="Name" onClick={() => addText("names")} />
+              <AddBtn icon="calendar" label="Date" onClick={() => addText("date")} />
+              <AddBtn icon="hash" label="Hashtag" onClick={() => addText("hashtag")} />
+            </AddGroup>
+            <AddGroup title="Decorations">
+              <AddBtn icon="frame" label="Border" onClick={() => addShape("rect")} />
+              <AddBtn icon="leaf" label="Sprig" onClick={() => addShape("sprig")} />
+              <AddBtn icon="dove" label="Dove" onClick={() => addShape("dove")} />
+              <AddBtn icon="cross" label="Cross" onClick={() => addShape("cross")} />
+            </AddGroup>
             <input ref={imgFile} type="file" accept="image/*" className="sr-only" onChange={onImgFile} tabIndex={-1} aria-hidden="true" />
           </Panel>
 
@@ -378,8 +385,10 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
                 return (
                   <li key={it.id} className={cx("flex items-center gap-1 rounded-lg pr-1", sel === it.id ? "bg-accent-tint" : "hover:bg-paper")}>
                     <button onClick={() => setSel(it.id)} className="flex h-9 min-w-0 flex-1 items-center gap-2 px-2 text-left text-sm"><Icon name={itemIcon(it)} size={15} className="shrink-0 text-muted" /><span className="truncate">{itemName(it, slotNumbers[idx])}</span></button>
-                    <button onClick={() => reorder(it.id, 1)} aria-label="Bring forward" className="h-7 rounded px-1.5 text-xs text-muted hover:bg-surface">Up</button>
-                    <button onClick={() => reorder(it.id, -1)} aria-label="Send backward" className="h-7 rounded px-1.5 text-xs text-muted hover:bg-surface">Down</button>
+                    {sel === it.id && (<>
+                      <button onClick={() => reorder(it.id, 1)} aria-label="Bring forward" title="Bring forward" className="flex size-8 shrink-0 items-center justify-center rounded text-muted hover:bg-surface"><Icon name="up" size={16} /></button>
+                      <button onClick={() => reorder(it.id, -1)} aria-label="Send backward" title="Send backward" className="flex size-8 shrink-0 items-center justify-center rounded text-muted hover:bg-surface"><Icon name="down" size={16} /></button>
+                    </>)}
                   </li>
                 );
               })}
@@ -433,29 +442,16 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
               <p className="mt-5 rounded-xl bg-accent-tint p-3 text-[#2C4A68]">{slotCount} photo {slotCount === 1 ? "slot" : "slots"}. Guests take that many photos with this template.</p>
             </div>
           ) : (<>
-            <Panel title={itemName(selected, slotNumbers[spec.items.indexOf(selected)])}>
-              <div className="grid grid-cols-2 gap-2">
-                <Num label="X" unit="px" value={selected.x} onFocus={begin} onChange={(v) => patch(selected.id, { x: v })} />
-                <Num label="Y" unit="px" value={selected.y} onFocus={begin} onChange={(v) => patch(selected.id, { y: v })} />
-                <Num label="Width" unit="px" value={selected.w} min={1} onFocus={begin} onChange={(v) => patch(selected.id, selected.kind === "shape" && selected.shape === "sprig" ? { w: Math.max(1, v), h: Math.max(1, v) * 0.4 } : { w: Math.max(1, v) })} />
-                <Num label="Height" unit="px" value={selected.h} min={1} onFocus={begin} onChange={(v) => patch(selected.id, { h: Math.max(1, v) })} />
-                <Num label="Rotate" unit="°" value={selected.rotate} onFocus={begin} onChange={(v) => patch(selected.id, { rotate: v })} />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <Btn variant="secondary" className="h-9 text-sm" onClick={() => center("x")}>Center horizontally</Btn>
-                <Btn variant="secondary" className="h-9 text-sm" onClick={() => center("y")}>Center vertically</Btn>
-              </div>
-            </Panel>
-
+            <h2 className="truncate px-4 pt-4 font-serif text-xl font-semibold">{itemName(selected, slotNumbers[spec.items.indexOf(selected)])}</h2>
             {selected.kind === "slot" && (
-              <Panel title="Photo slot">
+              <Panel title="Style">
                 <Num label="Corner radius" unit="px" value={selected.radius} min={0} onFocus={begin} onChange={(v) => patch(selected.id, { radius: Math.max(0, v) })} />
                 <Num label="Border width" unit="px" value={selected.borderWidth} min={0} onFocus={begin} onChange={(v) => patch(selected.id, { borderWidth: Math.max(0, v) })} />
                 <Color label="Border" value={selected.borderColor} onFocus={begin} onChange={(v) => patch(selected.id, { borderColor: v })} />
               </Panel>
             )}
             {selected.kind === "text" && (
-              <Panel title="Text">
+              <Panel title="Style">
                 {selected.source === "custom"
                   ? <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-muted">Content</span><textarea rows={2} value={selected.text} onFocus={begin} onChange={(e) => patch(selected.id, { text: e.target.value })} className="w-full rounded-lg border border-field bg-surface px-2.5 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" /></label>
                   : <p className="rounded-lg bg-paper px-3 py-2 text-xs text-muted">Filled in automatically from your event details. Change it in Event details.</p>}
@@ -470,7 +466,7 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
               </Panel>
             )}
             {selected.kind === "shape" && (
-              <Panel title={SHAPE_NAMES[selected.shape]}>
+              <Panel title="Style">
                 {selected.shape === "rect" && <Color label="Fill" value={selected.fill} allowNone onFocus={begin} onChange={(v) => patch(selected.id, { fill: v })} />}
                 <Color label="Line" value={selected.stroke} allowNone={selected.shape === "rect"} onFocus={begin} onChange={(v) => patch(selected.id, { stroke: v })} />
                 <div className="grid grid-cols-2 gap-2">
@@ -481,7 +477,7 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
               </Panel>
             )}
             {selected.kind === "image" && (
-              <Panel title="Image">
+              <Panel title="Style">
                 <Select label="Fit" value={selected.fit} onFocus={begin} onChange={(v) => patch(selected.id, { fit: v })} options={[{ value: "contain", label: "Fit inside" }, { value: "cover", label: "Fill & crop" }]} />
                 <div className="grid grid-cols-2 gap-2">
                   <Num label="Opacity" value={selected.opacity} step={0.1} min={0} max={1} onFocus={begin} onChange={(v) => patch(selected.id, { opacity: Math.min(1, Math.max(0, v)) })} />
@@ -490,13 +486,28 @@ export function Designer({ eventId, templateId, initialName, initialSpec, initia
                 <Btn variant="secondary" className="h-9 w-full text-sm" disabled={upBusy} onClick={() => imgFile.current?.click()}>{upBusy ? "Uploading…" : "Replace image"}</Btn>
               </Panel>
             )}
-            <Panel title="Arrange" className="border-b-0">
-              <Row label="Layer"><div className="flex gap-2"><Btn variant="secondary" className="h-9 flex-1 text-sm" onClick={() => reorder(selected.id, 1)}>Forward</Btn><Btn variant="secondary" className="h-9 flex-1 text-sm" onClick={() => reorder(selected.id, -1)}>Backward</Btn></div></Row>
+            <Panel title="Arrange">
               <div className="grid grid-cols-2 gap-2">
-                <Btn variant="secondary" icon="copy" className="h-9 text-sm" onClick={() => duplicate(selected.id)}>Duplicate</Btn>
-                <Btn variant="ghost" icon="trash" className="h-9 text-sm text-danger hover:bg-danger-tint" onClick={() => remove(selected.id)}>Delete</Btn>
+                <Btn variant="secondary" className="h-10 text-sm" onClick={() => center("x")}>Center across</Btn>
+                <Btn variant="secondary" className="h-10 text-sm" onClick={() => center("y")}>Center down</Btn>
+                <Btn variant="secondary" icon="up" className="h-10 text-sm" onClick={() => reorder(selected.id, 1)}>Forward</Btn>
+                <Btn variant="secondary" icon="down" className="h-10 text-sm" onClick={() => reorder(selected.id, -1)}>Backward</Btn>
               </div>
             </Panel>
+            <details className="border-b border-line">
+              <summary className="cursor-pointer p-4 text-xs font-semibold uppercase tracking-[.14em] text-gold-ink">Exact position &amp; size</summary>
+              <div className="grid grid-cols-2 gap-2 px-4 pb-4">
+                <Num label="X" unit="px" value={selected.x} onFocus={begin} onChange={(v) => patch(selected.id, { x: v })} />
+                <Num label="Y" unit="px" value={selected.y} onFocus={begin} onChange={(v) => patch(selected.id, { y: v })} />
+                <Num label="Width" unit="px" value={selected.w} min={1} onFocus={begin} onChange={(v) => patch(selected.id, selected.kind === "shape" && selected.shape === "sprig" ? { w: Math.max(1, v), h: Math.max(1, v) * 0.4 } : { w: Math.max(1, v) })} />
+                <Num label="Height" unit="px" value={selected.h} min={1} onFocus={begin} onChange={(v) => patch(selected.id, { h: Math.max(1, v) })} />
+                <Num label="Rotate" unit="°" value={selected.rotate} onFocus={begin} onChange={(v) => patch(selected.id, { rotate: v })} />
+              </div>
+            </details>
+            <div className="grid grid-cols-2 gap-2 p-4">
+              <Btn variant="secondary" icon="copy" className="h-10 text-sm" onClick={() => duplicate(selected.id)}>Duplicate</Btn>
+              <Btn variant="ghost" icon="trash" className="h-10 text-sm text-danger hover:bg-danger-tint" onClick={() => remove(selected.id)}>Delete</Btn>
+            </div>
           </>)}
         </aside>
       </div>
