@@ -87,6 +87,10 @@ export function LandingEditor(p: { eventId: string; raw: unknown; names: string;
           {photo("photoUrl", "Main photo")}
           {text("greeting", "Greeting")}
           <Field label="Message" hint="Leave a blank line between paragraphs."><textarea rows={6} value={message} onChange={(e) => setMessage(e.target.value)} className={AREA} /></Field>
+          <label className="flex items-center gap-2.5 text-sm font-semibold">
+            <input type="checkbox" checked={l.messageAlign === "justify"} onChange={(e) => set({ messageAlign: e.target.checked ? "justify" : "left" })} className="size-5 accent-primary" />
+            Justify the message (straight edges on both sides)
+          </label>
           {text("stepsTitle", "Instructions title")}
           <Field label="Instructions" hint="One step per line. **word** makes it bold."><textarea rows={8} value={steps} onChange={(e) => setSteps(e.target.value)} className={AREA} /></Field>
           {text("tip", "Tip under the instructions")}

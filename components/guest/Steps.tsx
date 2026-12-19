@@ -37,7 +37,7 @@ export function Welcome(p: { landing: Landing; names: string; dateText: string; 
 
       {(l.greeting || l.message.length > 0) && <section className="relative w-full rounded-[28px] border border-line bg-surface/85 px-6 py-7 text-left shadow-soft">
         <h2 className="text-center font-script text-[42px] leading-[48px] text-primary">{l.greeting}</h2>
-        {l.message.map((m, i) => <p key={i} className="mt-4 text-[17px] leading-[27px] text-body">{m}</p>)}
+        {l.message.map((m, i) => <p key={i} className={`mt-4 text-[17px] leading-[27px] text-body ${l.messageAlign === "justify" ? "hyphens-auto text-justify" : ""}`}>{m}</p>)}
       </section>}
 
       {l.steps.length > 0 && <section className="relative mt-5 w-full rounded-[28px] border border-line bg-surface/85 px-5 py-6 text-left shadow-soft" aria-labelledby="how-title">

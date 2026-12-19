@@ -3,6 +3,8 @@ import { LANDING, ZOB } from "@/config/landing";
 /** Words and pictures guests see after scanning the QR. One per event, stored in events.landing. */
 export type Landing = {
   eyebrow: string; photoUrl: string; greeting: string; message: string[];
+  /** "justify" or "left" */
+  messageAlign: string;
   stepsTitle: string; steps: string[]; tip: string; closing: string; credit: string;
   /** name step: picture and speech bubble */
   helloPhoto: string; helloText: string;
@@ -15,6 +17,7 @@ export const DEFAULT_LANDING: Landing = {
   photoUrl: "",
   greeting: "Hello there!",
   message: ["Thank you for being here and sharing this special day with us. Help us keep the memories by taking a few photos."],
+  messageAlign: "left",
   stepsTitle: LANDING.stepsTitle,
   steps: [...LANDING.steps],
   tip: LANDING.tip,
@@ -26,7 +29,7 @@ export const DEFAULT_LANDING: Landing = {
 
 /** The original hardcoded page, shown only while migration 008 has not been run. */
 const LEGACY: Landing = {
-  eyebrow: LANDING.eyebrow, photoUrl: LANDING.photoUrl, greeting: LANDING.greeting, message: [...LANDING.message],
+  eyebrow: LANDING.eyebrow, photoUrl: LANDING.photoUrl, greeting: LANDING.greeting, message: [...LANDING.message], messageAlign: "left",
   stepsTitle: LANDING.stepsTitle, steps: [...LANDING.steps], tip: LANDING.tip, closing: LANDING.closing, credit: LANDING.credit,
   helloPhoto: ZOB.hello, helloText: "Hi! I'm Zob. Who's taking photos with me?",
   waitingPhoto: ZOB.waiting, thanksPhoto: ZOB.thanks, galleryPhoto: ZOB.gallery,
