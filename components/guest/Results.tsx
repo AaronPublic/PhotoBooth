@@ -2,15 +2,14 @@
 import { useEffect, useRef } from "react";
 import { ActionBar, Button, H1, Lead } from "@/components/ui";
 import { Icon } from "@/components/icons";
-import { ZOB } from "@/config/landing";
 import { CanvasView } from "./CanvasView";
 
-export function Processing({ progress, label }: { progress: number; label: string }) {
+export function Processing({ progress, label, photo }: { progress: number; label: string; photo: string }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center px-8 pt-24 text-center">
-      {ZOB.waiting
+      {photo
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={ZOB.waiting} alt="" aria-hidden="true" className="anim-breathe h-44 w-auto rounded-[28px] border-[6px] border-surface object-cover shadow-lift" />
+        ? <img src={photo} alt="" aria-hidden="true" className="anim-breathe h-44 w-auto rounded-[28px] border-[6px] border-surface object-cover shadow-lift" />
         : <div className="shimmer h-40 w-28 rounded-sm shadow-lift" aria-hidden="true" />}
       <H1 className="mt-14">Creating your photo…</H1>
       <Lead>Adding your frame and filter. Konting hintay lang!</Lead>
@@ -73,17 +72,17 @@ export function Review(p: { source: HTMLCanvasElement | null; shared: boolean; u
 
 const PETALS = [[40, 60, -30, "#EBADA7", 1, 0], [310, 40, 25, "#8FAACB", 1.2, 0.3], [120, 24, 50, "#D2C677", 1, 0.6], [250, 96, -50, "#CC7C72", 0.9, 0.2], [20, 190, 20, "#8FAACB", 0.8, 0.9], [340, 210, -20, "#EBADA7", 1.1, 0.5], [190, 70, 10, "#B9AF5F", 0.8, 0.1], [74, 130, -60, "#D2C677", 0.9, 0.7], [296, 150, 40, "#CC7C72", 0.8, 0.4]] as const;
 
-export function Success(p: { names: string; hashtag: string; shared: boolean; onAnother: () => void; galleryHref: string }) {
+export function Success(p: { photo: string; names: string; hashtag: string; shared: boolean; onAnother: () => void; galleryHref: string }) {
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col items-center overflow-hidden px-8 pb-48 pt-24 text-center">
       {PETALS.map(([x, y, r, c, s, d], i) => (
         <svg key={i} className="anim-petal absolute" style={{ left: x, top: y - 60, animationDelay: `${d}s`, transform: `rotate(${r}deg)` }} width={22 * s} height={30 * s} viewBox="0 0 22 30" aria-hidden="true"><path d="M11 1C20 9 21 22 11 29C1 22 2 9 11 1Z" fill={c} /></svg>
       ))}
-      {ZOB.thanks ? (
+      {p.photo ? (
         <div className="relative">
           <div aria-hidden="true" className="absolute -inset-2.5 rounded-full bg-gradient-to-br from-blossom/70 via-grass/50 to-sky/70" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={ZOB.thanks} alt="Zob smiling" className="relative size-40 rounded-full border-[5px] border-surface object-cover shadow-lift" />
+          <img src={p.photo} alt={p.names} className="relative size-40 rounded-full border-[5px] border-surface object-cover shadow-lift" />
           <span className="absolute -bottom-1 -right-1 flex size-12 items-center justify-center rounded-full border-[3px] border-surface bg-primary text-ivory"><Icon name="check" size={26} sw={2.6} /></span>
         </div>
       ) : <div className="flex size-[88px] items-center justify-center rounded-full border-2 border-gold"><span className="flex size-[68px] items-center justify-center rounded-full bg-primary text-ivory"><Icon name="check" size={38} sw={2.6} /></span></div>}

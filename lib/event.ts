@@ -7,6 +7,8 @@ export type EventInfo = {
   hashtag: string;
   /** the one strip design chosen by the family; missing until migration 007 has run */
   frame_id?: string;
+  /** welcome page content; missing until migration 008 has run */
+  landing?: unknown;
 };
 
 export const coupleOf = (e: Pick<EventInfo, "name" | "couple_names">) => e.couple_names || e.name;

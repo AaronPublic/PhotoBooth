@@ -5,9 +5,9 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Icon, Sprig } from "@/components/icons";
 import { Button, Chip, H1, IconButton, ActionBar } from "@/components/ui";
 import { BOOTH } from "@/config/booth";
-import { ZOB } from "@/config/landing";
 import { coupleOf, EventInfo } from "@/lib/event";
 import { saveImage } from "@/lib/download";
+import { resolveLanding } from "@/lib/landing";
 import { signPaths } from "@/lib/signedUrls";
 import { ensureAnonymousSession, supabase } from "@/lib/supabase";
 
@@ -119,6 +119,8 @@ export default function GalleryPage() {
     if (tab === "all") setOpen(null);
   }
 
+  const emptyPhoto = event ? resolveLanding(event.landing).galleryPhoto : "";
+
   if (err) return <main className="mx-auto flex min-h-dvh max-w-sm items-center justify-center p-8 text-center text-lg">{err}</main>;
 
   return (
@@ -138,9 +140,9 @@ export default function GalleryPage() {
           <div className="relative h-[190px] w-60" aria-hidden="true">
             <span className="absolute left-2.5 top-[30px] h-[150px] w-[120px] -rotate-[8deg] rounded-md border-[1.5px] border-dashed border-gold bg-surface" />
             <span className="absolute left-[110px] top-6 h-[150px] w-[120px] rotate-[7deg] rounded-md border-[1.5px] border-dashed border-accent bg-surface" />
-            {ZOB.gallery
+            {emptyPhoto
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={ZOB.gallery} alt="" className="absolute left-[60px] top-0 h-[150px] w-[120px] rounded-md border-[5px] border-surface object-cover shadow-soft" />
+              ? <img src={emptyPhoto} alt="" className="absolute left-[60px] top-0 h-[150px] w-[120px] rounded-md border-[5px] border-surface object-cover shadow-soft" />
               : <span className="absolute left-[60px] top-0 flex h-[150px] w-[120px] items-center justify-center rounded-md border-[1.5px] border-dashed border-gold-ink bg-surface text-gold-ink"><Icon name="camera" size={40} sw={1.4} /></span>}
           </div>
           <Sprig w={100} className="mt-2 text-accent" />

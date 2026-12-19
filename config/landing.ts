@@ -1,7 +1,6 @@
 /**
- * Words and photo on the guest welcome screen (/e/[code]).
- * Text only: changing anything here does not affect how the booth works.
- * The child's name and the date still come from the event settings in /admin.
+ * Zob's original welcome page. Each event now edits its own in /admin > Welcome page;
+ * this is only shown until migration 008 has run, and supplies the default instructions (see lib/landing.ts).
  */
 export const LANDING = {
   /** small line above the child's name */

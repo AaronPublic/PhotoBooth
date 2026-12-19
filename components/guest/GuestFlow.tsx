@@ -4,6 +4,7 @@ import { BOOTH } from "@/config/booth";
 import { Caption, canvasToBlob, composeStrip } from "@/lib/composeStrip";
 import { coupleOf, EventInfo, formatDate, shortDate } from "@/lib/event";
 import { FilterId } from "@/lib/filters";
+import { resolveLanding } from "@/lib/landing";
 import { Frame, frameFromDesign, FRAMES, getFrame } from "@/lib/frames";
 import { getLayout, Layout, LAYOUTS } from "@/lib/layouts";
 import { cleanSpec, renderSpec, Spec, templateLayout } from "@/lib/template";
@@ -196,26 +197,27 @@ export function GuestFlow({ code }: { code: string }) {
   if (!event) return <main className="mx-auto flex min-h-dvh items-center justify-center text-muted">Loading…</main>;
 
   const names = coupleOf(event);
+  const landing = resolveLanding(event.landing);
   const galleryHref = `/e/${code}/gallery`;
 
   switch (step) {
     case "welcome":
-      return <Welcome names={names} dateText={formatDate(event.event_date)} onStart={start} galleryHref={galleryHref} />;
+      return <Welcome landing={landing} names={names} dateText={formatDate(event.event_date)} onStart={start} galleryHref={galleryHref} />;
     case "inapp":
       return <InAppScreen onBack={() => setStep("welcome")} onContinueAnyway={afterWelcome} />;
     case "name":
-      return <NameStep value={name} onChange={setName} busy={busy} onBack={() => setStep("welcome")} onContinue={() => nameDone(false)} onSkip={() => nameDone(true)} />;
+      return <NameStep photo={landing.helloPhoto} hello={landing.helloText} value={name} onChange={setName} busy={busy} onBack={() => setStep("welcome")} onContinue={() => nameDone(false)} onSkip={() => nameDone(true)} />;
     case "layout":
       return <LayoutStep layouts={layouts} specs={specs} caption={caption} value={layoutId} onChange={setLayoutId} onBack={() => setStep(joined && name ? "welcome" : "name")} onContinue={() => setStep("camera")} />;
     case "camera":
       return <CameraStage layout={layout} frameName={isTpl ? "Custom design" : frame.name} names={names} hashtag={event.hashtag} dateText={shortDate(event.event_date)} seconds={BOOTH.countdownSeconds} filter={filter} onFilter={setFilter} onClose={() => setStep("layout")} onDone={finish} />;
     case "processing":
-      return <Processing progress={progress} label={progressLabel} />;
+      return <Processing photo={landing.waitingPhoto} progress={progress} label={progressLabel} />;
     case "failed":
       return <UploadFailed composed={composed} busy={busy} onRetry={retryUpload} onSave={save} onLater={() => setStep("review")} />;
     case "review":
       return <Review source={composed} shared={shared} uploaded={!!stripId} busy={busy} onSave={save} onShare={save} onGallery={addToGallery} onRetake={() => setStep("camera")} />;
     case "success":
-      return <Success names={names} hashtag={event.hashtag} shared={shared} galleryHref={galleryHref} onAnother={() => setStep("layout")} />;
+      return <Success photo={landing.thanksPhoto} names={names} hashtag={event.hashtag} shared={shared} galleryHref={galleryHref} onAnother={() => setStep("layout")} />;
   }
 }

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ActionBar, Button, H1, Header, Lead, Toast } from "@/components/ui";
 import { Bloom, Divider, Icon } from "@/components/icons";
-import { LANDING, ZOB } from "@/config/landing";
+import type { Landing } from "@/lib/landing";
 import type { Layout } from "@/lib/layouts";
 import { Caption } from "@/lib/composeStrip";
 import { TemplateThumb } from "@/components/admin/TemplateThumb";
@@ -10,7 +10,8 @@ import type { Spec } from "@/lib/template";
 
 const bold = (t: string) => t.split(/\*\*(.+?)\*\*/g).map((s, i) => (i % 2 ? <b key={i} className="font-semibold text-ink">{s}</b> : s));
 
-export function Welcome(p: { names: string; dateText: string; onStart: () => void; galleryHref: string }) {
+export function Welcome(p: { landing: Landing; names: string; dateText: string; onStart: () => void; galleryHref: string }) {
+  const l = p.landing;
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col items-center overflow-hidden px-7 pb-7 pt-12 text-center">
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 size-64 rounded-full bg-blossom/25 blur-3xl" />
@@ -18,59 +19,59 @@ export function Welcome(p: { names: string; dateText: string; onStart: () => voi
       <div aria-hidden="true" className="pointer-events-none absolute -left-20 bottom-24 size-60 rounded-full bg-grass/25 blur-3xl" />
 
       <Bloom w={88} className="relative" />
-      <div className="relative mt-5 font-serif text-lg font-semibold uppercase tracking-[.22em] text-gold-ink">{LANDING.eyebrow}</div>
+      <div className="relative mt-5 font-serif text-lg font-semibold uppercase tracking-[.22em] text-gold-ink">{l.eyebrow}</div>
       <h1 className="relative mt-1 font-script text-[60px] font-normal leading-[68px] text-ink">{p.names}</h1>
       {p.dateText && <div className="relative mt-2 font-serif text-xl font-semibold uppercase leading-7 tracking-[.16em] text-primary">{p.dateText}</div>}
 
       <figure className="relative mt-7">
         <div aria-hidden="true" className="absolute -inset-3 rounded-full bg-gradient-to-br from-blossom/60 via-grass/40 to-sky/60" />
         <div className="relative size-56 overflow-hidden rounded-full border-[6px] border-surface bg-paper shadow-lift">
-          {LANDING.photoUrl
+          {l.photoUrl
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={LANDING.photoUrl} alt={LANDING.photoAlt} className="size-full object-cover" />
+            ? <img src={l.photoUrl} alt={p.names} className="size-full object-cover" />
             : <span className="flex size-full items-center justify-center bg-gradient-to-br from-blossom/40 to-sky/40"><Bloom w={110} /></span>}
         </div>
       </figure>
 
       <Divider className="my-7 w-52" />
 
-      <section className="relative w-full rounded-[28px] border border-line bg-surface/85 px-6 py-7 text-left shadow-soft">
-        <h2 className="text-center font-script text-[42px] leading-[48px] text-primary">{LANDING.greeting}</h2>
-        {LANDING.message.map((m, i) => <p key={i} className="mt-4 text-[17px] leading-[27px] text-body">{m}</p>)}
-      </section>
+      {(l.greeting || l.message.length > 0) && <section className="relative w-full rounded-[28px] border border-line bg-surface/85 px-6 py-7 text-left shadow-soft">
+        <h2 className="text-center font-script text-[42px] leading-[48px] text-primary">{l.greeting}</h2>
+        {l.message.map((m, i) => <p key={i} className="mt-4 text-[17px] leading-[27px] text-body">{m}</p>)}
+      </section>}
 
-      <section className="relative mt-5 w-full rounded-[28px] border border-line bg-surface/85 px-5 py-6 text-left shadow-soft" aria-labelledby="how-title">
-        <h2 id="how-title" className="px-1 font-serif text-[22px] font-semibold leading-7">{LANDING.stepsTitle}</h2>
+      {l.steps.length > 0 && <section className="relative mt-5 w-full rounded-[28px] border border-line bg-surface/85 px-5 py-6 text-left shadow-soft" aria-labelledby="how-title">
+        <h2 id="how-title" className="px-1 font-serif text-[22px] font-semibold leading-7">{l.stepsTitle}</h2>
         <ol className="mt-4 space-y-3">
-          {LANDING.steps.map((s, i) => (
+          {l.steps.map((s, i) => (
             <li key={i} className="flex gap-3.5">
               <span className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold text-surface ${["bg-primary", "bg-sky-dk", "bg-thicket-dk"][i % 3]}`}>{i + 1}</span>
               <span className="pt-1 text-base leading-6 text-body">{bold(s)}</span>
             </li>
           ))}
         </ol>
-        {LANDING.tip && <p className="mt-5 flex gap-2.5 rounded-2xl bg-accent-tint px-4 py-3 text-[15px] leading-[22px] text-body"><Icon name="ext" size={20} className="mt-0.5 shrink-0 text-sky-dk" />{LANDING.tip}</p>}
-      </section>
+        {l.tip && <p className="mt-5 flex gap-2.5 rounded-2xl bg-accent-tint px-4 py-3 text-[15px] leading-[22px] text-body"><Icon name="ext" size={20} className="mt-0.5 shrink-0 text-sky-dk" />{l.tip}</p>}
+      </section>}
 
-      <p className="relative mt-8 font-script text-[38px] leading-[44px] text-ink">{LANDING.closing}</p>
+      <p className="relative mt-8 font-script text-[38px] leading-[44px] text-ink">{l.closing}</p>
       <button onClick={p.onStart} className="anim-breathe relative mt-5 flex h-14 w-full items-center justify-center gap-2.5 rounded-[20px] bg-primary text-lg font-semibold text-surface shadow-[0_8px_24px_rgba(164,84,75,.3)] active:scale-[.98]"><Icon name="camera" size={26} />Start Photobooth</button>
       <p className="mt-4 max-w-80 text-sm leading-5 text-muted">Walang sign-up. Your photos go to the family. Other guests only see what you add to the gallery. No tracking.</p>
       <Button variant="ghost" href={p.galleryHref}>See the christening gallery</Button>
-      {LANDING.credit && <p className="mt-3 text-xs text-muted">{LANDING.credit}</p>}
+      {l.credit && <p className="mt-3 text-xs text-muted">{l.credit}</p>}
     </main>
   );
 }
 
-export function NameStep(p: { value: string; onChange: (v: string) => void; onContinue: () => void; onSkip: () => void; onBack: () => void; busy: boolean }) {
+export function NameStep(p: { photo: string; hello: string; value: string; onChange: (v: string) => void; onContinue: () => void; onSkip: () => void; onBack: () => void; busy: boolean }) {
   return (
     <main className="mx-auto min-h-dvh max-w-md pb-48">
       <Header step={1} onBack={p.onBack} />
       <form className="px-6 pt-10" onSubmit={(e) => { e.preventDefault(); p.onContinue(); }}>
-        {ZOB.hello && (
+        {(p.photo || p.hello) && (
           <div className="mb-5 flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={ZOB.hello} alt="" className="size-16 rounded-full border-[3px] border-surface object-cover shadow-soft ring-2 ring-blossom" />
-            <span className="relative rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 text-[15px] leading-5 text-body">Hi! I&apos;m Zob. Who&apos;s taking photos with me?</span>
+            {p.photo && <img src={p.photo} alt="" className="size-16 rounded-full border-[3px] border-surface object-cover shadow-soft ring-2 ring-blossom" />}
+            {p.hello && <span className="relative rounded-2xl rounded-bl-sm bg-paper px-4 py-2.5 text-[15px] leading-5 text-body">{p.hello}</span>}
           </div>
         )}
         <H1>What&apos;s your name?</H1>

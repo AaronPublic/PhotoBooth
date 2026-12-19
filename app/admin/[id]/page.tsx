@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { LandingEditor } from "@/components/admin/LandingEditor";
 import { AdminShell, Badge, Btn, Card, cx, Empty, Field, Input, Modal, SectionTitle, Stat, useAdminAuth } from "@/components/admin/kit";
 import { TemplateThumb } from "@/components/admin/TemplateThumb";
 import { coupleOf, formatDate, shortDate } from "@/lib/event";
@@ -12,15 +13,16 @@ import { LAYOUTS } from "@/lib/layouts";
 import { signPaths } from "@/lib/signedUrls";
 import { supabase } from "@/lib/supabase";
 
-type Ev = { id: string; name: string; code: string; layout_ids: string[]; couple_names: string; hashtag: string; event_date: string | null; frame_id?: string };
+type Ev = { id: string; name: string; code: string; layout_ids: string[]; couple_names: string; hashtag: string; event_date: string | null; frame_id?: string; landing?: unknown };
 type Strip = { id: string; strip_path: string; thumb_path: string | null; raw_paths: string[]; layout_id: string; guest_user_id: string; guest_name: string; shared: boolean; created_at: string; url?: string };
 type Dsn = { id: string; name: string; background_url: string; text_color: string };
 type Tpl = { id: string; name: string; spec: Spec; published: boolean };
-type Tab = "photos" | "share" | "details" | "design";
+type Tab = "photos" | "share" | "details" | "welcome" | "design";
 const RATIO: Record<string, string> = { strip4: "600 / 1800", portrait: "2 / 3", square: "1 / 1" };
 const TABS: { id: Tab; label: string; icon: "image" | "qr" | "sliders" | "grid" }[] = [
   { id: "photos", label: "Photos", icon: "image" }, { id: "share", label: "Share & QR", icon: "qr" },
-  { id: "details", label: "Event details", icon: "sliders" }, { id: "design", label: "Frames & layouts", icon: "grid" },
+  { id: "details", label: "Event details", icon: "sliders" }, { id: "welcome", label: "Welcome page", icon: "image" },
+  { id: "design", label: "Frames & layouts", icon: "grid" },
 ];
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
@@ -75,7 +77,7 @@ export default function EventAdmin() {
 
   const loadAll = useCallback(async () => {
     const sb = supabase();
-    const { data: e } = await sb.from("events").select("*").eq("id", id).single();
+    const { data: e } = await sb.from("events").select("*").eq("id", id).eq("owner_id", uid!).single(); // guests can read events they joined, so filter by owner
     if (!e) return router.replace("/admin");
     setEv(e as Ev);
     const url = `${location.origin}/e/${e.code}`;
@@ -89,7 +91,7 @@ export default function EventAdmin() {
     const { data: t } = await sb.from("templates").select("id,name,spec,published").eq("event_id", id).order("updated_at", { ascending: false });
     setTpls(((t ?? []) as { id: string; name: string; spec: unknown; published: boolean }[]).flatMap((r) => { const sp = cleanSpec(r.spec); return sp ? [{ id: r.id, name: r.name, spec: sp, published: r.published }] : []; }));
     await loadStrips();
-  }, [id, router, loadStrips]);
+  }, [id, uid, router, loadStrips]);
 
   useEffect(() => {
     if (!uid) return;
@@ -102,7 +104,7 @@ export default function EventAdmin() {
   useEffect(() => {
     const t = new URLSearchParams(location.search).get("tab");
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (t === "design" || t === "share" || t === "details") setTab(t);
+    if (t === "design" || t === "share" || t === "details" || t === "welcome") setTab(t);
   }, []);
 
   useEffect(() => {
@@ -353,6 +355,10 @@ export default function EventAdmin() {
               <div className="flex justify-end pt-2"><Btn type="submit">Save changes</Btn></div>
             </form>
           </Card>
+        )}
+
+        {tab === "welcome" && (
+          <LandingEditor eventId={ev.id} raw={ev.landing} names={coupleOf(ev)} dateText={formatDate(ev.event_date)} flash={flash} onSaved={(landing) => setEv({ ...ev, landing })} />
         )}
 
         {tab === "design" && (
